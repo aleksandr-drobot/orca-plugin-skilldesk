@@ -1,0 +1,11 @@
+node_modules/
+.orca/
+logs/
+out/
+graphify-out/
+.DS_Store
+*.log
+
+# Notes with this machine's data stay local: stage reports and docs/local/.
+docs/stage*-report.md
+docs/local/

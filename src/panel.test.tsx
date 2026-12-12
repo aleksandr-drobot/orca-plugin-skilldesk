@@ -1,0 +1,206 @@
+import { assert, hostError, mockHost, mount, test } from 'orca/testing'
+import { demo } from './fixtures/demo.ts'
+import { demoUsage } from './fixtures/usage.ts'
+import * as panel from './panel.tsx'
+import type { FileContent } from './protocol.ts'
+
+function file(input: { id: string; file?: string }): FileContent {
+  const found = demo.files[`${input.id}|${input.file ?? 'SKILL.md'}`]
+  if (!found) throw hostError('invalid_params', 'no such file')
+  return found
+}
+
+function host(extra: Record<string, unknown> = {}) {
+  const hides: { key: string; hidden: boolean }[] = []
+  const inventoryCalls: unknown[] = []
+  const usageCalls: unknown[] = []
+  const clears: unknown[] = []
+  const h = mockHost({
+    requests: {
+      'inventory.get': (input) => {
+        inventoryCalls.push(input)
+        return demo.snapshot
+      },
+      'skill.detail': (input) => demo.details[input.name] ?? null,
+      'skill.file': file,
+      'problem.hide': (input) => {
+        hides.push(input)
+        return { ok: true as const }
+      },
+      'usage.get': (input) => {
+        usageCalls.push(input)
+        return demoUsage()
+      },
+      'usage.clear': (input) => {
+        clears.push(input)
+        return { ok: true as const }
+      },
+      ...extra
+    }
+  })
+  return { h, hides, inventoryCalls, usageCalls, clears }
+}
+
+test('overview: agents found, the one missing, problems first', async () => {
+  const view = await mount(panel, { host: host().h })
+  assert.deepEqual(view.rowsOf({ label: 'Agents' }), ['claude', 'codex', 'pi', 'opencode', 'gemini'])
+  assert.ok(view.find({ text: 'Not installed: Antigravity CLI' }))
+  // One titled list per kind, naming the skills.
+  assert.ok(view.find({ text: 'Broken link · 1' }))
+  assert.ok(view.find({ text: 'Agents load different versions · 2' }))
+  assert.ok(view.find({ type: 'ListItem', label: 'old-tool' }))
+  // Info problems stay folded.
+  assert.equal(view.find({ type: 'ListItem', label: 'docker' }), null)
+  assert.ok(view.find({ label: /^Info \(\d+\)$/ }))
+  assert.deepEqual([view.errors, view.warnings, view.refusals], [[], [], []])
+  await view.unmount()
+})
+
+test('a problem opens its skill: agents, copies and the SKILL.md most agents load', async () => {
+  const view = await mount(panel, { host: host().h })
+  await view.press({ type: 'ListItem', label: 'graphify' })
+  assert.equal(view.valueOf({ label: 'SkillDesk views' }), 'skill')
+  assert.ok(view.find({ type: 'Heading', text: 'graphify' }))
+  assert.ok(view.find({ text: '4 versions' }))
+  const md = view.find({ type: 'Markdown' })
+  assert.match(String(md?.props.content), /Shared variant/)
+  assert.equal(String(md?.props.content).startsWith('---'), false)
+  assert.ok(view.find({ label: 'Agents and the copies they load' }))
+  await view.selectItem({ label: 'Copies and their files' }, 'f|/home/u/.agents/skills/graphify|scripts/run.py')
+  assert.equal(view.find({ type: 'CodeView' })?.props.code, 'print("run")\n')
+  assert.deepEqual(view.errors, [])
+  await view.unmount()
+})
+
+test('skills: search, agent filter and problems only', async () => {
+  const view = await mount(panel, { host: host().h })
+  await view.select({ label: 'SkillDesk views' }, 'skills')
+  const table = { label: 'Skills', type: 'Table' }
+  assert.equal(view.rowsOf(table).length, 9)
+  await view.type({ label: 'Search skills' }, 'pd')
+  assert.deepEqual(view.rowsOf(table), ['pdf'])
+  await view.type({ label: 'Search skills' }, '', { replace: true })
+  await view.select({ label: 'Agent' }, 'claude')
+  assert.deepEqual(view.rowsOf(table), ['graphify', 'jira', 'pdf'])
+  await view.select({ label: 'Agent' }, 'any')
+  await view.toggle({ label: 'Only skills with problems' })
+  assert.deepEqual(view.rowsOf(table), ['desk-computer-use', 'emulator', 'graphify', 'old-tool', 'pdf'])
+  await view.activateRow(table, 'pdf')
+  assert.equal(view.valueOf({ label: 'SkillDesk views' }), 'skill')
+  await view.unmount()
+})
+
+test('an agent row lists that agent’s skills', async () => {
+  const view = await mount(panel, { host: host().h })
+  await view.activateRow({ label: 'Agents' }, 'claude')
+  assert.equal(view.valueOf({ label: 'SkillDesk views' }), 'skills')
+  assert.deepEqual(view.rowsOf({ label: 'Skills', type: 'Table' }), ['graphify', 'jira', 'pdf'])
+  await view.unmount()
+})
+
+test('hide a problem from the skill view', async () => {
+  const { h, hides } = host()
+  const view = await mount(panel, { host: h })
+  await view.press({ type: 'ListItem', label: 'old-tool' })
+  await view.press({ text: 'Hide until it changes' })
+  assert.equal(hides.length, 1)
+  assert.equal(hides[0]?.hidden, true)
+  await view.unmount()
+})
+
+test('follows the focused workspace and rescans on worker news', async () => {
+  const { h, inventoryCalls, usageCalls } = host()
+  const view = await mount(panel, { host: h })
+  const before = inventoryCalls.length
+  const usageBefore = usageCalls.length
+  await view.emit('workspace.changed', { context: { workspaceId: 'ws-2', branch: 'main', displayName: 'two', terminals: [] } })
+  assert.deepEqual(inventoryCalls.at(-1), { workspaceId: 'ws-2', refresh: false })
+  await view.post('inventory.changed', { at: 1 })
+  assert.equal(inventoryCalls.length, before + 2)
+  await view.post('usage.changed', { at: 2 })
+  assert.equal(usageCalls.length, usageBefore + 1)
+  assert.equal(inventoryCalls.length, before + 2)
+  await view.unmount()
+})
+
+test('a failed scan says so and offers to retry', async () => {
+  const { h } = host({
+    'inventory.get': () => {
+      throw hostError('action_failed', 'EACCES: permission denied')
+    }
+  })
+  const view = await mount(panel, { host: h })
+  assert.ok(view.find({ text: 'Could not read the skill folders' }) ?? view.find({ label: 'Could not read the skill folders' }))
+  assert.ok(view.find({ role: 'button', text: 'Try again' }))
+  await view.unmount()
+})
+
+test('Russian when Orca speaks Russian', async () => {
+  const view = await mount(panel, { host: host().h, locale: 'ru-RU' })
+  assert.ok(view.find({ label: 'Агенты' }))
+  assert.ok(view.find({ text: 'Битая ссылка · 1' }))
+  await view.unmount()
+})
+
+type Row = { key: string; cells: Record<string, unknown> }
+const rowsIn = (view: Awaited<ReturnType<typeof mount>>, label: string) =>
+  (view.find({ type: 'Table', label })?.props.rows ?? []) as Row[]
+
+test('loads: skills each agent used in 30 days, the latest loads, and who sent no data', async () => {
+  const view = await mount(panel, { host: host().h })
+  assert.deepEqual(
+    rowsIn(view, 'Agents').map((r) => [r.key, r.cells.used]),
+    [
+      ['claude', '2'],
+      ['codex', '1'],
+      ['pi', '—'],
+      ['opencode', '—'],
+      ['gemini', '—']
+    ]
+  )
+  assert.equal(view.findAll({ type: 'ListItem', label: 'jira' }).length, 1)
+  // Not a skill of the inventory: listed, but nothing to open.
+  assert.equal(view.find({ type: 'ListItem', label: 'keybindings-help' })?.props.onPress, undefined)
+  assert.ok(view.find({ text: /No tool calls seen yet from Pi, OpenCode, Gemini CLI\./ }))
+  await view.press({ type: 'ListItem', label: 'jira' })
+  assert.ok(view.find({ type: 'Heading', text: 'jira' }))
+  await view.unmount()
+})
+
+test('skills: • marks an agent’s recent loads, and the loads filter', async () => {
+  const view = await mount(panel, { host: host().h })
+  await view.select({ label: 'SkillDesk views' }, 'skills')
+  const graphify = rowsIn(view, 'Skills').find((r) => r.key === 'graphify')
+  assert.equal(graphify?.cells.agents, "Cl• Cx²• Pi Oc Ge ≠")
+  assert.equal(String(rowsIn(view, 'Skills').find((r) => r.key === 'pdf')?.cells.agents).includes('•'), false)
+  await view.select({ label: 'Loads' }, 'used')
+  assert.deepEqual(view.rowsOf({ label: 'Skills', type: 'Table' }), ['graphify', 'jira'])
+  await view.select({ label: 'Agent' }, 'codex')
+  assert.deepEqual(view.rowsOf({ label: 'Skills', type: 'Table' }), ['graphify'])
+  await view.select({ label: 'Agent' }, 'any')
+  await view.select({ label: 'Loads' }, 'unused')
+  assert.equal(view.rowsOf({ label: 'Skills', type: 'Table' }).length, 7)
+  await view.unmount()
+})
+
+test('skill card: loads per agent, and a copy SkillDesk did not expect', async () => {
+  const view = await mount(panel, { host: host().h })
+  await view.press({ type: 'ListItem', label: 'pdf' })
+  const items = (view.find({ type: 'KeyValue', label: 'Loads per agent' })?.props.items ?? []) as { label: string; value: string; tone?: string }[]
+  const byAgent = Object.fromEntries(items.map((i) => [i.label, i]))
+  assert.match(byAgent.Codex?.value ?? '', /^1×, last 35 d ago · read ~\/.claude\/skills\/synced\/bucket-1\/pdf · not the copy SkillDesk expected$/)
+  assert.equal(byAgent.Codex?.tone, 'warning')
+  assert.match(byAgent['Claude Code']?.value ?? '', /^none since \d{4}-\d{2}-\d{2}$/)
+  assert.equal(byAgent.Pi?.value, 'no tool calls seen from it yet')
+  await view.unmount()
+})
+
+test('the load history can be cleared', async () => {
+  const { h, clears } = host()
+  const view = await mount(panel, { host: h })
+  await view.toggle({ label: 'Load history' })
+  await view.press({ text: 'Clear load history' })
+  assert.equal(clears.length, 1)
+  assert.deepEqual(view.refusals, [])
+  await view.unmount()
+})

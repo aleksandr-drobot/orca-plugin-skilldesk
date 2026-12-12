@@ -1,0 +1,24 @@
+{
+  "name": "orca-plugin-skilldesk",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "test": "orca plugin test .",
+    "check": "orca plugin check .",
+    "validate": "orca plugin validate .",
+    "scan": "node src/cli.ts scan",
+    "verify-agents": "node scripts/verify-agents.ts",
+    "fixtures": "node scripts/make-fixtures.ts",
+    "stage": "node scripts/stage.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.0"
+  }
+}

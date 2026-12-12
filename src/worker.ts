@@ -76,7 +76,9 @@ export function watchPlan(inv: Inventory): WatchPlan {
   const roots = existing.filter((p, i) => !existing.slice(0, i).some((q) => p.startsWith(q + sep)))
   const covered = (p: string) => roots.some((r) => p === r || p.startsWith(r + sep))
   const parents: Record<string, string[]> = {}
-  for (const missing of all.filter((p) => !existsSync(p))) {
+  // Settings files are watched by name in their folder (or the nearest folder that exists), like missing roots.
+  const files = [...new Set(inv.agents.flatMap((a) => a.settingsFiles))]
+  for (const missing of [...all.filter((p) => !existsSync(p)), ...files]) {
     let child = missing
     let parent = dirname(child)
     while (parent !== child && !existsSync(parent)) {

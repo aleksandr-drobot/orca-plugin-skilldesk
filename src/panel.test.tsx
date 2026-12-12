@@ -66,6 +66,31 @@ test('a problem opens its skill: agents, copies and the SKILL.md most agents loa
   assert.match(String(md?.props.content), /Shared variant/)
   assert.equal(String(md?.props.content).startsWith('---'), false)
   assert.ok(view.find({ label: 'Agents and the copies they load' }))
+  assert.deepEqual(view.errors, [])
+  await view.unmount()
+})
+
+test('skill card: a copy the agent\'s settings turn off, and the file that does it', async () => {
+  const view = await mount(panel, { host: host().h })
+  await view.select({ label: 'SkillDesk views' }, 'skills')
+  await view.activateRow({ label: 'Skills', type: 'Table' }, 'jira')
+  const tree = view.find({ label: 'Agents and the copies they load' })
+  const items = (tree?.props.items ?? []) as { label: string; children?: { label: string; description?: string }[] }[]
+  const oc = items.find((i) => i.label.startsWith('OpenCode'))
+  assert.equal(oc?.label, 'OpenCode — turned off in its settings')
+  assert.deepEqual(
+    oc?.children?.filter((c) => c.label.startsWith('Turned off')).map((c) => [c.label, c.description]),
+    [
+      ['Turned off: ~/.agents/skills/jira', 'by ~/.config/opencode/opencode.jsonc'],
+      ['Turned off: ~/.claude/skills/jira', 'by ~/.config/opencode/opencode.jsonc']
+    ]
+  )
+  await view.unmount()
+})
+
+test('graphify card: the copies and their files', async () => {
+  const view = await mount(panel, { host: host().h })
+  await view.press({ type: 'ListItem', label: 'graphify' })
   await view.selectItem({ label: 'Copies and their files' }, 'f|/home/u/.agents/skills/graphify|scripts/run.py')
   assert.equal(view.find({ type: 'CodeView' })?.props.code, 'print("run")\n')
   assert.deepEqual(view.errors, [])
@@ -172,6 +197,8 @@ test('skills: • marks an agent’s recent loads, and the loads filter', async 
   await view.select({ label: 'SkillDesk views' }, 'skills')
   const graphify = rowsIn(view, 'Skills').find((r) => r.key === 'graphify')
   assert.equal(graphify?.cells.agents, "Cl• Cx²• Pi Oc Ge ≠")
+  // Codex's settings turn docker off.
+  assert.equal(rowsIn(view, 'Skills').find((r) => r.key === 'docker')?.cells.agents, 'Cx⊘ Pi Oc Ge')
   assert.equal(String(rowsIn(view, 'Skills').find((r) => r.key === 'pdf')?.cells.agents).includes('•'), false)
   await view.select({ label: 'Loads' }, 'used')
   assert.deepEqual(view.rowsOf({ label: 'Skills', type: 'Table' }), ['graphify', 'jira'])

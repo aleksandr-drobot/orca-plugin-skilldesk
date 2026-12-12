@@ -32,11 +32,17 @@ Checked on 2026-12-12, Linux.
 
 ## Disabling one skill for one agent
 
+SkillDesk reads two of these switches and shows a copy they turn off as not loaded (`⊘` in the
+panel), with the file that does it: Codex `[[skills.config]]` in `$CODEX_HOME/config.toml` (project and
+system config layers are not read), and OpenCode `permission.skill` merged from its global config files
+(`config.json`, `opencode.json`, `opencode.jsonc`), `OPENCODE_CONFIG`, the project's `opencode.json(c)`
+and `.opencode/` from the top down, and `OPENCODE_CONFIG_DIR` (rules set for one agent are not read).
+
 | Agent | Native switch | Verified |
 |---|---|---|
 | Claude Code | setting `skillOverrides` (`on`, `name-only`, `user-invocable-only`, `off`); permission deny `Skill(name)` | setting present in the 2.1.346 binary ("Turned off in settings (skillOverrides)"); values from docs |
-| Codex | `[[skills.config]]` with `path` or `name` and `enabled = false` in `config.toml` | docs |
-| OpenCode | permission `{ "action": "skill", "resource": "<id>", "effect": "deny" }` | docs |
+| Codex | `[[skills.config]]` with `path` or `name` (not both) and `enabled = false` in `config.toml` | run (0.175.0): a `path` entry pointing at a `SKILL.md` reached through a link drops that copy from `codex debug prompt-input`; binary strings for the selector rules |
+| OpenCode | `"permission": { "skill": { "<name or pattern>": "deny" } }` in any config file it merges | binary 1.18.35: the skill list keeps a skill unless the last rule matching `skill` and its name says `deny` (default `ask`); `opencode debug agent build` shows the rule after the `*` allow |
 | Pi | none per skill; `disable-model-invocation: true` only hides it from the prompt; `pi config` toggles package resources | code (hiding), CLI help (`pi config`) |
 | Gemini CLI | `/skills disable <name>` | docs |
 | Antigravity CLI | none found; `exclude` in `skills.json` (not for the CLI-only folders) | docs |

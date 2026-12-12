@@ -2,7 +2,7 @@
 // what each agent ends up loading, the matrix rows and the problems. Read only.
 import { join } from 'node:path'
 import { AGENTS } from './agents/index.ts'
-import type { AgentAdapter, AgentId, AgentView, Installation, Inventory, ProjectInfo, RootView, ScanContext, SkillRow } from './model.ts'
+import type { AgentAdapter, AgentId, AgentSettings, AgentView, Installation, Inventory, ProjectInfo, RootView, ScanContext, SkillRow, TurnedOff } from './model.ts'
 import { exists, projectInfo } from './paths.ts'
 import { findProblems } from './problems.ts'
 import { buildCells, resolveAgent, type Candidate } from './resolve.ts'
@@ -42,10 +42,11 @@ export async function buildInventory(ctx: ScanContext, adapters: readonly AgentA
       const signal = await detect(adapter, ctx)
       const roots = uniqueRoots(adapter, ctx, project)
       const trusted = project && adapter.trusted ? await adapter.trusted(ctx, project) : true
+      const settings: AgentSettings | null = adapter.settings ? await adapter.settings(ctx, project).catch(() => null) : null
       const views: RootView[] = await Promise.all(
         roots.map(async (root) => ({ ...root, exists: (await scan(root.path)).exists, skipped: root.needsTrust && !trusted ? ('untrusted' as const) : null }))
       )
-      return { adapter, signal, views }
+      return { adapter, signal, views, settings }
     })
   )
 
@@ -65,8 +66,9 @@ export async function buildInventory(ctx: ScanContext, adapters: readonly AgentA
   const brokenFor = new Map<string, Set<AgentId>>() // skill name -> agents with a broken link of that name
   const scopeOf = new Map<string, 'global' | 'project'>()
   const agents: AgentView[] = []
-  for (const { adapter, signal, views } of plans) {
+  for (const { adapter, signal, views, settings } of plans) {
     const candidates: Candidate[] = []
+    const disabled: Record<string, TurnedOff[]> = {}
     for (const root of views) {
       const result = await scan(root.path)
       for (const found of result.found) {
@@ -77,12 +79,15 @@ export async function buildInventory(ctx: ScanContext, adapters: readonly AgentA
           if (signal !== null) untrusted.set(adapter.id, [...(untrusted.get(adapter.id) ?? []), id])
           continue
         }
-        candidates.push({ id, root: root.path, hidden: found.hidden })
+        const inst = installs[id]
+        // A copy the agent's settings turn off is listed by its root but never loads.
+        const by = inst && inst.status !== 'broken-link' && settings ? settings.off(inst) : null
+        if (inst && by !== null) (disabled[inst.name] ??= []).push({ id, by })
+        else candidates.push({ id, root: root.path, hidden: found.hidden })
         if (signal === null) continue
         const set = acceptedBy.get(id) ?? new Set<AgentId>()
         set.add(adapter.id)
         acceptedBy.set(id, set)
-        const inst = installs[id]
         if (inst?.status === 'broken-link') {
           const agentsWithBroken = brokenFor.get(inst.name) ?? new Set<AgentId>()
           agentsWithBroken.add(adapter.id)
@@ -103,7 +108,9 @@ export async function buildInventory(ctx: ScanContext, adapters: readonly AgentA
       skills: resolveAgent(adapter.resolution, candidates, installs, {
         manualOnly: adapter.manualOnly,
         sameRootOrder: adapter.sameRootOrder
-      })
+      }),
+      settingsFiles: settings?.files ?? [],
+      disabled
     })
   }
 

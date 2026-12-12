@@ -64,7 +64,20 @@ export type AgentAdapter = {
   trusted?(ctx: ScanContext, project: ProjectInfo): Promise<boolean>
   /** The agent keeps this skill out of the model's list: only an explicit call loads it. Default: never. */
   manualOnly?(inst: Installation): boolean
+  /** Skill switches from the agent's own settings files. Default: none. */
+  settings?(ctx: ScanContext, project: ProjectInfo | null): Promise<AgentSettings>
 }
+
+/** What an agent's settings say about its skills. */
+export type AgentSettings = {
+  /** The settings files read (and the files they link to), to watch; they may not exist. */
+  files: string[]
+  /** The settings file that turns this installation off for the agent, or null when none does. */
+  off(inst: Installation): string | null
+}
+
+/** An installation an agent's roots list but its settings turn off, and the file that does it. */
+export type TurnedOff = { id: string; by: string }
 
 export type ProjectInfo = {
   path: string
@@ -138,6 +151,10 @@ export type AgentView = {
   signal: string | null
   roots: RootView[]
   skills: Record<string, AgentSkill>
+  /** Settings files the agent reads skill switches from, to watch; they may not exist. */
+  settingsFiles: string[]
+  /** By skill name, the installations the agent would list but its settings turn off. */
+  disabled: Record<string, TurnedOff[]>
 }
 
 export type CellState = 'loaded' | 'absent' | 'broken'
@@ -157,6 +174,8 @@ export type Cell = {
   redundant: boolean
   /** Another agent loads different content under the same name. */
   diverged: boolean
+  /** The agent loads nothing under this name because its settings turn every copy off. */
+  off: boolean
 }
 
 export type SkillRow = {

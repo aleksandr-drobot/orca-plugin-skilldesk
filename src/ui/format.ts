@@ -43,7 +43,7 @@ export function icon(severity: Severity): 'error' | 'warning' | 'info' {
 
 /** `Cx²` for one agent's cell; empty when the agent does not see the skill. */
 export function cellCode(agent: AgentId, cell: Cell | undefined): string {
-  if (!cell || cell.state === 'absent') return ''
+  if (!cell || cell.state === 'absent') return cell?.off ? `${CODES[agent]}⊘` : ''
   if (cell.state === 'broken') return `${CODES[agent]}✕`
   let code = CODES[agent]
   if (cell.multiple) code += '²'

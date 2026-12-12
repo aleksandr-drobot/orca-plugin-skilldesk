@@ -121,6 +121,9 @@ test('worker: watches the folder a missing root would appear in, for that name o
     // Gemini CLI's ~/.gemini/skills and Antigravity's folders under ~/.gemini, none there yet.
     assert.equal(plan.parents[t.path('home/.gemini')]?.includes('skills'), true)
     assert.equal(plan.parents[project]?.includes('.claude'), true)
+    // Settings files with skill switches, watched by name in their folder.
+    assert.equal(plan.parents[t.path('home/.codex')]?.includes('config.toml'), true)
+    assert.equal(plan.parents[t.path('home/.config/opencode')]?.includes('opencode.jsonc'), true)
     // A root inside one already watched recursively is not watched again.
     assert.equal(plan.roots.some((r) => r.startsWith(t.path('home/.agents/skills') + '/')), false)
   } finally {

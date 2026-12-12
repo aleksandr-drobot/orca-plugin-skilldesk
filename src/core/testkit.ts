@@ -65,7 +65,8 @@ export async function tempTree(): Promise<Tree> {
  * A home with the kinds of trouble a real one has, for worker tests and panel fixtures:
  * four agent-specific copies of one skill, a sync bucket that drifted, a deleted skill in .trash,
  * links shared through ~/.agents/skills, a broken link, a renamed folder, a manual-only skill
- * and a project with its own skill. Gemini CLI is installed, Antigravity CLI is not.
+ * a project with its own skill, and skills turned off in the settings of Codex (docker, by path) and
+ * OpenCode (jira, by permission). Gemini CLI is installed, Antigravity CLI is not.
  */
 export async function demoHome(t: Tree): Promise<{ project: string }> {
   const files = { 'scripts/run.py': 'print("run")\n', 'references/notes.md': '# Notes\n\nSee SKILL.md.\n' }
@@ -86,6 +87,8 @@ export async function demoHome(t: Tree): Promise<{ project: string }> {
   await t.skill('home/.agents/skills/review', { description: 'Reviews a change when asked by name.', extra: 'disable-model-invocation: true' })
   await t.skill('home/.agents/skills/docker', { description: 'Writes Dockerfiles.' })
   await t.link('home/.pi/agent/skills/docker', 'home/.agents/skills/docker')
+  await t.file('home/.codex/config.toml', '[[skills.config]]\npath = "~/.agents/skills/docker/SKILL.md"\nenabled = false\n')
+  await t.file('home/.config/opencode/opencode.jsonc', '{\n  // Not for OpenCode.\n  "permission": { "skill": { "jira": "deny", }, },\n}\n')
   await t.file('home/.gemini/settings.json', '{}')
   await t.file('home/work/app/.git/HEAD', 'ref: refs/heads/main\n')
   await t.skill('home/work/app/.agents/skills/deploy', { description: 'Deploys this app.' })

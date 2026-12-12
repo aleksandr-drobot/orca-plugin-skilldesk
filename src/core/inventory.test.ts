@@ -121,3 +121,50 @@ test('inventory: agent folders move with the launch environment', async () => {
     await t.cleanup()
   }
 })
+
+test('inventory: skills turned off in the settings of Codex and OpenCode', async () => {
+  const t = await tempTree()
+  try {
+    await home(t)
+    // Codex: the shared copy by path (through ~), the renamed one by name. OpenCode: deny `old` and `cl*`, then allow `cloud` again.
+    await t.file(
+      'home/.codex/config.toml',
+      [
+        'model = "x" # not a skill switch',
+        '[[skills.config]]',
+        'path = "~/.agents/skills/shared/SKILL.md"',
+        'enabled = false',
+        '',
+        '[[skills.config]] # by name',
+        "name = 'new-name'",
+        'enabled = false',
+        '[[skills.config]]',
+        'path = "/both/selectors"',
+        'name = "shared"',
+        'enabled = false',
+        '[projects."/x"]',
+        'enabled = false'
+      ].join('\n')
+    )
+    await t.file('home/.config/opencode/opencode.json', '{ "permission": { "skill": { "old": "deny", "cl*": "deny" } } }')
+    await t.file('home/.config/opencode/opencode.jsonc', '{\n  // later file\n  "permission": { "skill": { "cloud": "allow", }, },\n}')
+    const inv = await buildInventory({ env: t.env(), project: null })
+    const codex = inv.agents.find((a) => a.id === 'codex')
+    assert.deepEqual(names(inv, 'codex'), ['shared'])
+    assert.deepEqual(codex?.skills.shared?.visible, [t.path('home/.codex/skills/shared')])
+    assert.deepEqual(codex?.disabled.shared, [{ id: t.path('home/.agents/skills/shared'), by: t.path('home/.codex/config.toml') }])
+    assert.equal(codex?.settingsFiles.includes(t.path('home/.codex/config.toml')), true)
+    assert.deepEqual(names(inv, 'opencode'), ['cloud', 'new-name', 'shared'])
+    assert.deepEqual(inv.agents.find((a) => a.id === 'opencode')?.disabled.old?.map((o) => o.by), [t.path('home/.config/opencode/opencode.json')])
+
+    const cell = (skill: string, agent: AgentId) => inv.skills.find((s) => s.name === skill)?.cells[agent]
+    assert.deepEqual([cell('old', 'opencode')?.state, cell('old', 'opencode')?.off], ['absent', true])
+    assert.deepEqual([cell('new-name', 'codex')?.state, cell('new-name', 'codex')?.off], ['absent', true])
+    assert.deepEqual([cell('shared', 'codex')?.multiple, cell('shared', 'codex')?.off], [false, false])
+    // No duplicate for Codex and no hidden-folder load for OpenCode any more; a copy turned off is not "unread".
+    assert.deepEqual(kinds(inv, 'shared'), ['agents-disagree', 'redundant-path'])
+    assert.deepEqual(kinds(inv, 'old'), [])
+  } finally {
+    await t.cleanup()
+  }
+})

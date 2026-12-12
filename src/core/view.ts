@@ -113,6 +113,7 @@ export async function buildDetail(inv: Inventory, name: string, hidden: Readonly
         contenders: skill?.contenders ?? [],
         viaHidden: skill?.viaHidden ?? [],
         manualOnly: cell?.manualOnly ?? false,
+        off: a.disabled[name] ?? [],
         roots: roots(a)
       }
     })

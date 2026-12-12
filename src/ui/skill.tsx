@@ -45,7 +45,7 @@ function loadItems(d: SkillDetail, log: UsageSummary, t: Strings): KeyValueItem[
 
 function agentState(agent: DetailAgent, t: Strings): string {
   if (agent.state === 'broken') return t.broken
-  if (agent.state === 'absent') return t.absent
+  if (agent.state === 'absent') return agent.off.length > 0 ? t.turnedOff : t.absent
   return agent.manualOnly ? `${t.loads}, ${t.manual}` : t.loads
 }
 
@@ -62,6 +62,7 @@ function agentItems(d: SkillDetail, t: Strings): TreeItem[] {
       ...list('s', t.shadows, a.shadowed.filter((id) => !a.contenders.includes(id))),
       ...list('r', t.sameFiles, a.redundant),
       ...list('h', t.fromHidden, a.viaHidden),
+      ...a.off.map((o, i) => ({ key: `a|${a.id}|o|${i}`, label: `${t.offCopy}: ${p(o.id)}`, description: `${t.offBy} ${p(o.by)}` })),
       {
         key: `a|${a.id}|roots`,
         label: t.reads,

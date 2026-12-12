@@ -13,7 +13,8 @@ Status: v0.2.0, a read-only sidebar panel in Orca that also tracks which skills 
   open its skill. Informational items stay folded.
 - **Skills**: every skill name with the agents that load it, as short codes: `Cl` Claude Code,
   `Cx` Codex, `Pi`, `Oc` OpenCode, `Ge` Gemini CLI, `Ag` Antigravity CLI. `²` means the agent lists two
-  copies, `?` a copy picked at random, `ᵐ` only when called by name, `✕` a broken link, `≠` agents
+  copies, `?` a copy picked at random, `ᵐ` only when called by name, `⊘` turned off in the agent's
+  settings (Codex `[[skills.config]]`, OpenCode `permission.skill`), `✕` a broken link, `≠` agents
   load different content. Search, Global / Project / All, one agent, problems only.
 - **Skill**: its problems (each can be hidden until the copies it is about change), how often and
   when each agent loaded it, what each agent does with it and the folders it reads in order, every

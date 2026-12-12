@@ -40,7 +40,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
     "label": "Codex",
     "verified": "run",
     "detected": true,
-    "skills": 7,
+    "skills": 6,
     "roots": [
      {
       "path": "/home/u/work/app/.agents/skills",
@@ -106,7 +106,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
     "label": "OpenCode",
     "verified": "run",
     "detected": true,
-    "skills": 8,
+    "skills": 7,
     "roots": [
      {
       "path": "/home/u/work/app/.opencode/skills",
@@ -296,7 +296,8 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
       "unstable": false,
       "shadowing": false,
       "redundant": false,
-      "diverged": false
+      "diverged": false,
+      "off": false
      },
      "codex": {
       "state": "loaded",
@@ -307,7 +308,8 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
       "unstable": false,
       "shadowing": false,
       "redundant": false,
-      "diverged": false
+      "diverged": false,
+      "off": false
      },
      "pi": {
       "state": "absent",
@@ -318,7 +320,8 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
       "unstable": false,
       "shadowing": false,
       "redundant": false,
-      "diverged": false
+      "diverged": false,
+      "off": false
      },
      "opencode": {
       "state": "loaded",
@@ -329,7 +332,8 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
       "unstable": false,
       "shadowing": false,
       "redundant": false,
-      "diverged": false
+      "diverged": false,
+      "off": false
      },
      "gemini": {
       "state": "loaded",
@@ -340,7 +344,8 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
       "unstable": false,
       "shadowing": false,
       "redundant": false,
-      "diverged": false
+      "diverged": false,
+      "off": false
      }
     },
     "severity": null,
@@ -362,7 +367,8 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
       "unstable": false,
       "shadowing": false,
       "redundant": false,
-      "diverged": false
+      "diverged": false,
+      "off": false
      },
      "codex": {
       "state": "loaded",
@@ -373,7 +379,8 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
       "unstable": false,
       "shadowing": false,
       "redundant": true,
-      "diverged": false
+      "diverged": false,
+      "off": false
      },
      "pi": {
       "state": "loaded",
@@ -384,7 +391,8 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
       "unstable": false,
       "shadowing": false,
       "redundant": true,
-      "diverged": false
+      "diverged": false,
+      "off": false
      },
      "opencode": {
       "state": "loaded",
@@ -395,7 +403,8 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
       "unstable": false,
       "shadowing": false,
       "redundant": true,
-      "diverged": false
+      "diverged": false,
+      "off": false
      },
      "gemini": {
       "state": "loaded",
@@ -406,7 +415,8 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
       "unstable": false,
       "shadowing": false,
       "redundant": true,
-      "diverged": false
+      "diverged": false,
+      "off": false
      }
     },
     "severity": "warning",
@@ -428,18 +438,20 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
       "unstable": false,
       "shadowing": false,
       "redundant": false,
-      "diverged": false
+      "diverged": false,
+      "off": false
      },
      "codex": {
-      "state": "loaded",
-      "winner": "/home/u/.agents/skills/docker",
+      "state": "absent",
+      "winner": null,
       "viaLink": false,
       "multiple": false,
       "manualOnly": false,
       "unstable": false,
       "shadowing": false,
       "redundant": false,
-      "diverged": false
+      "diverged": false,
+      "off": true
      },
      "pi": {
       "state": "loaded",
@@ -450,7 +462,8 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
       "unstable": false,
       "shadowing": false,
       "redundant": true,
-      "diverged": false
+      "diverged": false,
+      "off": false
      },
      "opencode": {
       "state": "loaded",
@@ -461,7 +474,8 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
       "unstable": false,
       "shadowing": false,
       "redundant": false,
-      "diverged": false
+      "diverged": false,
+      "off": false
      },
      "gemini": {
       "state": "loaded",
@@ -472,7 +486,8 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
       "unstable": false,
       "shadowing": false,
       "redundant": false,
-      "diverged": false
+      "diverged": false,
+      "off": false
      }
     },
     "severity": "info",
@@ -494,7 +509,8 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
       "unstable": false,
       "shadowing": false,
       "redundant": false,
-      "diverged": false
+      "diverged": false,
+      "off": false
      },
      "codex": {
       "state": "absent",
@@ -505,7 +521,8 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
       "unstable": false,
       "shadowing": false,
       "redundant": false,
-      "diverged": false
+      "diverged": false,
+      "off": false
      },
      "pi": {
       "state": "absent",
@@ -516,7 +533,8 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
       "unstable": false,
       "shadowing": false,
       "redundant": false,
-      "diverged": false
+      "diverged": false,
+      "off": false
      },
      "opencode": {
       "state": "loaded",
@@ -527,7 +545,8 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
       "unstable": true,
       "shadowing": true,
       "redundant": false,
-      "diverged": false
+      "diverged": false,
+      "off": false
      },
      "gemini": {
       "state": "absent",
@@ -538,7 +557,8 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
       "unstable": false,
       "shadowing": false,
       "redundant": false,
-      "diverged": false
+      "diverged": false,
+      "off": false
      }
     },
     "severity": "warning",
@@ -560,7 +580,8 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
       "unstable": false,
       "shadowing": false,
       "redundant": false,
-      "diverged": true
+      "diverged": true,
+      "off": false
      },
      "codex": {
       "state": "loaded",
@@ -571,7 +592,8 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
       "unstable": false,
       "shadowing": false,
       "redundant": false,
-      "diverged": true
+      "diverged": true,
+      "off": false
      },
      "pi": {
       "state": "loaded",
@@ -582,7 +604,8 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
       "unstable": false,
       "shadowing": false,
       "redundant": false,
-      "diverged": true
+      "diverged": true,
+      "off": false
      },
      "opencode": {
       "state": "loaded",
@@ -593,7 +616,8 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
       "unstable": false,
       "shadowing": true,
       "redundant": false,
-      "diverged": true
+      "diverged": true,
+      "off": false
      },
      "gemini": {
       "state": "loaded",
@@ -604,7 +628,8 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
       "unstable": false,
       "shadowing": false,
       "redundant": false,
-      "diverged": true
+      "diverged": true,
+      "off": false
      }
     },
     "severity": "warning",
@@ -626,7 +651,8 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
       "unstable": false,
       "shadowing": false,
       "redundant": false,
-      "diverged": false
+      "diverged": false,
+      "off": false
      },
      "codex": {
       "state": "loaded",
@@ -637,7 +663,8 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
       "unstable": false,
       "shadowing": false,
       "redundant": false,
-      "diverged": false
+      "diverged": false,
+      "off": false
      },
      "pi": {
       "state": "loaded",
@@ -648,18 +675,20 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
       "unstable": false,
       "shadowing": false,
       "redundant": false,
-      "diverged": false
+      "diverged": false,
+      "off": false
      },
      "opencode": {
-      "state": "loaded",
-      "winner": "/home/u/.agents/skills/jira",
-      "viaLink": true,
+      "state": "absent",
+      "winner": null,
+      "viaLink": false,
       "multiple": false,
       "manualOnly": false,
       "unstable": false,
       "shadowing": false,
-      "redundant": true,
-      "diverged": false
+      "redundant": false,
+      "diverged": false,
+      "off": true
      },
      "gemini": {
       "state": "loaded",
@@ -670,11 +699,12 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
       "unstable": false,
       "shadowing": false,
       "redundant": false,
-      "diverged": false
+      "diverged": false,
+      "off": false
      }
     },
-    "severity": "info",
-    "problems": 1
+    "severity": null,
+    "problems": 0
    },
    {
     "name": "old-tool",
@@ -692,7 +722,8 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
       "unstable": false,
       "shadowing": false,
       "redundant": false,
-      "diverged": false
+      "diverged": false,
+      "off": false
      },
      "codex": {
       "state": "broken",
@@ -703,7 +734,8 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
       "unstable": false,
       "shadowing": false,
       "redundant": false,
-      "diverged": false
+      "diverged": false,
+      "off": false
      },
      "pi": {
       "state": "broken",
@@ -714,7 +746,8 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
       "unstable": false,
       "shadowing": false,
       "redundant": false,
-      "diverged": false
+      "diverged": false,
+      "off": false
      },
      "opencode": {
       "state": "broken",
@@ -725,7 +758,8 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
       "unstable": false,
       "shadowing": false,
       "redundant": false,
-      "diverged": false
+      "diverged": false,
+      "off": false
      },
      "gemini": {
       "state": "broken",
@@ -736,7 +770,8 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
       "unstable": false,
       "shadowing": false,
       "redundant": false,
-      "diverged": false
+      "diverged": false,
+      "off": false
      }
     },
     "severity": "error",
@@ -758,7 +793,8 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
       "unstable": false,
       "shadowing": false,
       "redundant": false,
-      "diverged": true
+      "diverged": true,
+      "off": false
      },
      "codex": {
       "state": "loaded",
@@ -769,7 +805,8 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
       "unstable": false,
       "shadowing": false,
       "redundant": false,
-      "diverged": true
+      "diverged": true,
+      "off": false
      },
      "pi": {
       "state": "loaded",
@@ -780,7 +817,8 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
       "unstable": false,
       "shadowing": false,
       "redundant": false,
-      "diverged": true
+      "diverged": true,
+      "off": false
      },
      "opencode": {
       "state": "loaded",
@@ -791,7 +829,8 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
       "unstable": false,
       "shadowing": true,
       "redundant": false,
-      "diverged": true
+      "diverged": true,
+      "off": false
      },
      "gemini": {
       "state": "absent",
@@ -802,7 +841,8 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
       "unstable": false,
       "shadowing": false,
       "redundant": false,
-      "diverged": false
+      "diverged": false,
+      "off": false
      }
     },
     "severity": "warning",
@@ -824,7 +864,8 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
       "unstable": false,
       "shadowing": false,
       "redundant": false,
-      "diverged": false
+      "diverged": false,
+      "off": false
      },
      "codex": {
       "state": "loaded",
@@ -835,7 +876,8 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
       "unstable": false,
       "shadowing": false,
       "redundant": false,
-      "diverged": false
+      "diverged": false,
+      "off": false
      },
      "pi": {
       "state": "loaded",
@@ -846,7 +888,8 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
       "unstable": false,
       "shadowing": false,
       "redundant": false,
-      "diverged": false
+      "diverged": false,
+      "off": false
      },
      "opencode": {
       "state": "loaded",
@@ -857,7 +900,8 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
       "unstable": false,
       "shadowing": false,
       "redundant": false,
-      "diverged": false
+      "diverged": false,
+      "off": false
      },
      "gemini": {
       "state": "loaded",
@@ -868,7 +912,8 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
       "unstable": false,
       "shadowing": false,
       "redundant": false,
-      "diverged": false
+      "diverged": false,
+      "off": false
      }
     },
     "severity": null,
@@ -877,7 +922,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
   ],
   "problems": [
    {
-    "key": "f4bc0c8bec46b389",
+    "key": "58ee4daf36a33831",
     "kind": "broken-link",
     "severity": "error",
     "skill": "old-tool",
@@ -893,7 +938,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
     "hidden": false
    },
    {
-    "key": "82e54b16c631a661",
+    "key": "1d1448b56597aabf",
     "kind": "agents-disagree",
     "severity": "warning",
     "skill": "graphify",
@@ -913,7 +958,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
     "hidden": false
    },
    {
-    "key": "6e1d31e9830ec600",
+    "key": "e8dd065bccd52e98",
     "kind": "agents-disagree",
     "severity": "warning",
     "skill": "pdf",
@@ -930,7 +975,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
     "hidden": false
    },
    {
-    "key": "66c08f6710b4d010",
+    "key": "6a13837e4c366e42",
     "kind": "duplicate-visible",
     "severity": "warning",
     "skill": "graphify",
@@ -944,7 +989,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
     "hidden": false
    },
    {
-    "key": "6282a1c4ea1e48ee",
+    "key": "71bb0fcd84f028d8",
     "kind": "hidden-loaded",
     "severity": "warning",
     "skill": "emulator",
@@ -957,7 +1002,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
     "hidden": false
    },
    {
-    "key": "b3e3cddd8e7a7f5b",
+    "key": "97348efae76de8c8",
     "kind": "name-mismatch",
     "severity": "warning",
     "skill": "desk-computer-use",
@@ -973,7 +1018,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
     "hidden": false
    },
    {
-    "key": "177a55acaf538f82",
+    "key": "daf3f9e8f2512525",
     "kind": "unstable-winner",
     "severity": "warning",
     "skill": "emulator",
@@ -987,7 +1032,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
     "hidden": false
    },
    {
-    "key": "938b92fe968a8fc6",
+    "key": "f4b780eee0571e50",
     "kind": "collision",
     "severity": "info",
     "skill": "emulator",
@@ -1001,7 +1046,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
     "hidden": false
    },
    {
-    "key": "eeface38efb06a79",
+    "key": "ac8a7ec211fd9529",
     "kind": "collision",
     "severity": "info",
     "skill": "graphify",
@@ -1016,7 +1061,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
     "hidden": false
    },
    {
-    "key": "ecb1f029920d6b1a",
+    "key": "e54adb9ba5716398",
     "kind": "collision",
     "severity": "info",
     "skill": "pdf",
@@ -1030,7 +1075,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
     "hidden": false
    },
    {
-    "key": "8c8f3bac351bb4bf",
+    "key": "407624e2924749dc",
     "kind": "redundant-path",
     "severity": "info",
     "skill": "desk-computer-use",
@@ -1044,7 +1089,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
     "hidden": false
    },
    {
-    "key": "1f26792ec8e16352",
+    "key": "d9a763dc3998ebcc",
     "kind": "redundant-path",
     "severity": "info",
     "skill": "desk-computer-use",
@@ -1058,7 +1103,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
     "hidden": false
    },
    {
-    "key": "26a879e8ea893e35",
+    "key": "4d66e925f393f970",
     "kind": "redundant-path",
     "severity": "info",
     "skill": "desk-computer-use",
@@ -1072,7 +1117,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
     "hidden": false
    },
    {
-    "key": "680d607958712d4d",
+    "key": "3b39a470d1c9a67d",
     "kind": "redundant-path",
     "severity": "info",
     "skill": "desk-computer-use",
@@ -1086,7 +1131,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
     "hidden": false
    },
    {
-    "key": "16e4e048f17dafb1",
+    "key": "071f9cf28047bdb7",
     "kind": "redundant-path",
     "severity": "info",
     "skill": "docker",
@@ -1100,21 +1145,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
     "hidden": false
    },
    {
-    "key": "7970e88e9b1370a1",
-    "kind": "redundant-path",
-    "severity": "info",
-    "skill": "jira",
-    "agents": [
-     "opencode"
-    ],
-    "paths": [
-     "/home/u/.agents/skills/jira",
-     "/home/u/.claude/skills/jira"
-    ],
-    "hidden": false
-   },
-   {
-    "key": "0f029f06517d7d58",
+    "key": "f935ba552d9c3bec",
     "kind": "untrusted-project",
     "severity": "info",
     "skill": null,
@@ -1169,6 +1200,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "contenders": [],
      "viaHidden": [],
      "manualOnly": false,
+     "off": [],
      "roots": [
       {
        "path": "/home/u/.claude/skills",
@@ -1197,6 +1229,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "contenders": [],
      "viaHidden": [],
      "manualOnly": false,
+     "off": [],
      "roots": [
       {
        "path": "/home/u/work/app/.agents/skills",
@@ -1235,6 +1268,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "contenders": [],
      "viaHidden": [],
      "manualOnly": false,
+     "off": [],
      "roots": [
       {
        "path": "/home/u/.pi/agent/skills",
@@ -1275,6 +1309,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "contenders": [],
      "viaHidden": [],
      "manualOnly": false,
+     "off": [],
      "roots": [
       {
        "path": "/home/u/work/app/.opencode/skills",
@@ -1369,6 +1404,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "contenders": [],
      "viaHidden": [],
      "manualOnly": false,
+     "off": [],
      "roots": [
       {
        "path": "/home/u/work/app/.agents/skills",
@@ -1463,6 +1499,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "contenders": [],
      "viaHidden": [],
      "manualOnly": false,
+     "off": [],
      "roots": [
       {
        "path": "/home/u/.claude/skills",
@@ -1493,6 +1530,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "contenders": [],
      "viaHidden": [],
      "manualOnly": false,
+     "off": [],
      "roots": [
       {
        "path": "/home/u/work/app/.agents/skills",
@@ -1535,6 +1573,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "contenders": [],
      "viaHidden": [],
      "manualOnly": false,
+     "off": [],
      "roots": [
       {
        "path": "/home/u/.pi/agent/skills",
@@ -1577,6 +1616,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "contenders": [],
      "viaHidden": [],
      "manualOnly": false,
+     "off": [],
      "roots": [
       {
        "path": "/home/u/work/app/.opencode/skills",
@@ -1673,6 +1713,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "contenders": [],
      "viaHidden": [],
      "manualOnly": false,
+     "off": [],
      "roots": [
       {
        "path": "/home/u/work/app/.agents/skills",
@@ -1703,7 +1744,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
    ],
    "problems": [
     {
-     "key": "b3e3cddd8e7a7f5b",
+     "key": "97348efae76de8c8",
      "kind": "name-mismatch",
      "severity": "warning",
      "skill": "desk-computer-use",
@@ -1719,7 +1760,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "hidden": false
     },
     {
-     "key": "8c8f3bac351bb4bf",
+     "key": "407624e2924749dc",
      "kind": "redundant-path",
      "severity": "info",
      "skill": "desk-computer-use",
@@ -1733,7 +1774,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "hidden": false
     },
     {
-     "key": "1f26792ec8e16352",
+     "key": "d9a763dc3998ebcc",
      "kind": "redundant-path",
      "severity": "info",
      "skill": "desk-computer-use",
@@ -1747,7 +1788,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "hidden": false
     },
     {
-     "key": "26a879e8ea893e35",
+     "key": "4d66e925f393f970",
      "kind": "redundant-path",
      "severity": "info",
      "skill": "desk-computer-use",
@@ -1761,7 +1802,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "hidden": false
     },
     {
-     "key": "680d607958712d4d",
+     "key": "3b39a470d1c9a67d",
      "kind": "redundant-path",
      "severity": "info",
      "skill": "desk-computer-use",
@@ -1840,6 +1881,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "contenders": [],
      "viaHidden": [],
      "manualOnly": false,
+     "off": [],
      "roots": [
       {
        "path": "/home/u/.claude/skills",
@@ -1858,16 +1900,20 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
     {
      "id": "codex",
      "label": "Codex",
-     "state": "loaded",
-     "winner": "/home/u/.agents/skills/docker",
-     "visible": [
-      "/home/u/.agents/skills/docker"
-     ],
+     "state": "absent",
+     "winner": null,
+     "visible": [],
      "shadowed": [],
      "redundant": [],
      "contenders": [],
      "viaHidden": [],
      "manualOnly": false,
+     "off": [
+      {
+       "id": "/home/u/.agents/skills/docker",
+       "by": "/home/u/.codex/config.toml"
+      }
+     ],
      "roots": [
       {
        "path": "/home/u/work/app/.agents/skills",
@@ -1910,6 +1956,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "contenders": [],
      "viaHidden": [],
      "manualOnly": false,
+     "off": [],
      "roots": [
       {
        "path": "/home/u/.pi/agent/skills",
@@ -1950,6 +1997,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "contenders": [],
      "viaHidden": [],
      "manualOnly": false,
+     "off": [],
      "roots": [
       {
        "path": "/home/u/work/app/.opencode/skills",
@@ -2044,6 +2092,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "contenders": [],
      "viaHidden": [],
      "manualOnly": false,
+     "off": [],
      "roots": [
       {
        "path": "/home/u/work/app/.agents/skills",
@@ -2074,7 +2123,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
    ],
    "problems": [
     {
-     "key": "16e4e048f17dafb1",
+     "key": "071f9cf28047bdb7",
      "kind": "redundant-path",
      "severity": "info",
      "skill": "docker",
@@ -2152,6 +2201,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "contenders": [],
      "viaHidden": [],
      "manualOnly": false,
+     "off": [],
      "roots": [
       {
        "path": "/home/u/.claude/skills",
@@ -2178,6 +2228,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "contenders": [],
      "viaHidden": [],
      "manualOnly": false,
+     "off": [],
      "roots": [
       {
        "path": "/home/u/work/app/.agents/skills",
@@ -2216,6 +2267,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "contenders": [],
      "viaHidden": [],
      "manualOnly": false,
+     "off": [],
      "roots": [
       {
        "path": "/home/u/.pi/agent/skills",
@@ -2262,6 +2314,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
       "/home/u/.agents/skills/.trash/1/emulator"
      ],
      "manualOnly": false,
+     "off": [],
      "roots": [
       {
        "path": "/home/u/work/app/.opencode/skills",
@@ -2354,6 +2407,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "contenders": [],
      "viaHidden": [],
      "manualOnly": false,
+     "off": [],
      "roots": [
       {
        "path": "/home/u/work/app/.agents/skills",
@@ -2384,7 +2438,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
    ],
    "problems": [
     {
-     "key": "6282a1c4ea1e48ee",
+     "key": "71bb0fcd84f028d8",
      "kind": "hidden-loaded",
      "severity": "warning",
      "skill": "emulator",
@@ -2397,7 +2451,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "hidden": false
     },
     {
-     "key": "177a55acaf538f82",
+     "key": "daf3f9e8f2512525",
      "kind": "unstable-winner",
      "severity": "warning",
      "skill": "emulator",
@@ -2411,7 +2465,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "hidden": false
     },
     {
-     "key": "938b92fe968a8fc6",
+     "key": "f4b780eee0571e50",
      "kind": "collision",
      "severity": "info",
      "skill": "emulator",
@@ -2457,17 +2511,17 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "filesTruncated": false
     },
     {
-     "id": "/home/u/.codex/skills/graphify",
-     "root": "/home/u/.codex/skills",
+     "id": "/home/u/.agents/skills/graphify",
+     "root": "/home/u/.agents/skills",
      "scope": "global",
      "kind": "dir",
      "status": "ok",
      "detail": null,
      "linkChain": [
-      "/home/u/.codex/skills/graphify"
+      "/home/u/.agents/skills/graphify"
      ],
-     "realPath": "/home/u/.codex/skills/graphify",
-     "hash": "33c652d0421bf5e2f1c7ca0cbb94c3d722872d58792fc0f74d52e6a2d35ae0f7",
+     "realPath": "/home/u/.agents/skills/graphify",
+     "hash": "a60bbfc95bc35650d30ac4b8fde5ab09dc429a7d57b9a437f9e55791bd02b608",
      "modifiedAt": "2026-12-12T09:00:00.000Z",
      "hidden": false,
      "frontmatterName": "graphify",
@@ -2481,17 +2535,17 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "filesTruncated": false
     },
     {
-     "id": "/home/u/.agents/skills/graphify",
-     "root": "/home/u/.agents/skills",
+     "id": "/home/u/.codex/skills/graphify",
+     "root": "/home/u/.codex/skills",
      "scope": "global",
      "kind": "dir",
      "status": "ok",
      "detail": null,
      "linkChain": [
-      "/home/u/.agents/skills/graphify"
+      "/home/u/.codex/skills/graphify"
      ],
-     "realPath": "/home/u/.agents/skills/graphify",
-     "hash": "a60bbfc95bc35650d30ac4b8fde5ab09dc429a7d57b9a437f9e55791bd02b608",
+     "realPath": "/home/u/.codex/skills/graphify",
+     "hash": "33c652d0421bf5e2f1c7ca0cbb94c3d722872d58792fc0f74d52e6a2d35ae0f7",
      "modifiedAt": "2026-12-12T09:00:00.000Z",
      "hidden": false,
      "frontmatterName": "graphify",
@@ -2543,6 +2597,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "contenders": [],
      "viaHidden": [],
      "manualOnly": false,
+     "off": [],
      "roots": [
       {
        "path": "/home/u/.claude/skills",
@@ -2572,6 +2627,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "contenders": [],
      "viaHidden": [],
      "manualOnly": false,
+     "off": [],
      "roots": [
       {
        "path": "/home/u/work/app/.agents/skills",
@@ -2612,6 +2668,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "contenders": [],
      "viaHidden": [],
      "manualOnly": false,
+     "off": [],
      "roots": [
       {
        "path": "/home/u/.pi/agent/skills",
@@ -2655,6 +2712,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "contenders": [],
      "viaHidden": [],
      "manualOnly": false,
+     "off": [],
      "roots": [
       {
        "path": "/home/u/work/app/.opencode/skills",
@@ -2749,6 +2807,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "contenders": [],
      "viaHidden": [],
      "manualOnly": false,
+     "off": [],
      "roots": [
       {
        "path": "/home/u/work/app/.agents/skills",
@@ -2779,7 +2838,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
    ],
    "problems": [
     {
-     "key": "82e54b16c631a661",
+     "key": "1d1448b56597aabf",
      "kind": "agents-disagree",
      "severity": "warning",
      "skill": "graphify",
@@ -2799,7 +2858,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "hidden": false
     },
     {
-     "key": "66c08f6710b4d010",
+     "key": "6a13837e4c366e42",
      "kind": "duplicate-visible",
      "severity": "warning",
      "skill": "graphify",
@@ -2813,7 +2872,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "hidden": false
     },
     {
-     "key": "eeface38efb06a79",
+     "key": "ac8a7ec211fd9529",
      "kind": "collision",
      "severity": "info",
      "skill": "graphify",
@@ -2896,6 +2955,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "contenders": [],
      "viaHidden": [],
      "manualOnly": false,
+     "off": [],
      "roots": [
       {
        "path": "/home/u/.claude/skills",
@@ -2924,6 +2984,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "contenders": [],
      "viaHidden": [],
      "manualOnly": false,
+     "off": [],
      "roots": [
       {
        "path": "/home/u/work/app/.agents/skills",
@@ -2964,6 +3025,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "contenders": [],
      "viaHidden": [],
      "manualOnly": false,
+     "off": [],
      "roots": [
       {
        "path": "/home/u/.pi/agent/skills",
@@ -2994,18 +3056,24 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
     {
      "id": "opencode",
      "label": "OpenCode",
-     "state": "loaded",
-     "winner": "/home/u/.agents/skills/jira",
-     "visible": [
-      "/home/u/.agents/skills/jira"
-     ],
+     "state": "absent",
+     "winner": null,
+     "visible": [],
      "shadowed": [],
-     "redundant": [
-      "/home/u/.claude/skills/jira"
-     ],
+     "redundant": [],
      "contenders": [],
      "viaHidden": [],
      "manualOnly": false,
+     "off": [
+      {
+       "id": "/home/u/.agents/skills/jira",
+       "by": "/home/u/.config/opencode/opencode.jsonc"
+      },
+      {
+       "id": "/home/u/.claude/skills/jira",
+       "by": "/home/u/.config/opencode/opencode.jsonc"
+      }
+     ],
      "roots": [
       {
        "path": "/home/u/work/app/.opencode/skills",
@@ -3100,6 +3168,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "contenders": [],
      "viaHidden": [],
      "manualOnly": false,
+     "off": [],
      "roots": [
       {
        "path": "/home/u/work/app/.agents/skills",
@@ -3128,22 +3197,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      ]
     }
    ],
-   "problems": [
-    {
-     "key": "7970e88e9b1370a1",
-     "kind": "redundant-path",
-     "severity": "info",
-     "skill": "jira",
-     "agents": [
-      "opencode"
-     ],
-     "paths": [
-      "/home/u/.agents/skills/jira",
-      "/home/u/.claude/skills/jira"
-     ],
-     "hidden": false
-    }
-   ],
+   "problems": [],
    "main": "/home/u/.agents/skills/jira"
   },
   "old-tool": {
@@ -3185,6 +3239,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "contenders": [],
      "viaHidden": [],
      "manualOnly": false,
+     "off": [],
      "roots": [
       {
        "path": "/home/u/.claude/skills",
@@ -3211,6 +3266,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "contenders": [],
      "viaHidden": [],
      "manualOnly": false,
+     "off": [],
      "roots": [
       {
        "path": "/home/u/work/app/.agents/skills",
@@ -3249,6 +3305,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "contenders": [],
      "viaHidden": [],
      "manualOnly": false,
+     "off": [],
      "roots": [
       {
        "path": "/home/u/.pi/agent/skills",
@@ -3287,6 +3344,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "contenders": [],
      "viaHidden": [],
      "manualOnly": false,
+     "off": [],
      "roots": [
       {
        "path": "/home/u/work/app/.opencode/skills",
@@ -3379,6 +3437,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "contenders": [],
      "viaHidden": [],
      "manualOnly": false,
+     "off": [],
      "roots": [
       {
        "path": "/home/u/work/app/.agents/skills",
@@ -3409,7 +3468,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
    ],
    "problems": [
     {
-     "key": "f4bc0c8bec46b389",
+     "key": "58ee4daf36a33831",
      "kind": "broken-link",
      "severity": "error",
      "skill": "old-tool",
@@ -3491,6 +3550,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "contenders": [],
      "viaHidden": [],
      "manualOnly": false,
+     "off": [],
      "roots": [
       {
        "path": "/home/u/.claude/skills",
@@ -3519,6 +3579,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "contenders": [],
      "viaHidden": [],
      "manualOnly": false,
+     "off": [],
      "roots": [
       {
        "path": "/home/u/work/app/.agents/skills",
@@ -3559,6 +3620,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "contenders": [],
      "viaHidden": [],
      "manualOnly": false,
+     "off": [],
      "roots": [
       {
        "path": "/home/u/.pi/agent/skills",
@@ -3601,6 +3663,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "contenders": [],
      "viaHidden": [],
      "manualOnly": false,
+     "off": [],
      "roots": [
       {
        "path": "/home/u/work/app/.opencode/skills",
@@ -3693,6 +3756,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "contenders": [],
      "viaHidden": [],
      "manualOnly": false,
+     "off": [],
      "roots": [
       {
        "path": "/home/u/work/app/.agents/skills",
@@ -3723,7 +3787,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
    ],
    "problems": [
     {
-     "key": "6e1d31e9830ec600",
+     "key": "e8dd065bccd52e98",
      "kind": "agents-disagree",
      "severity": "warning",
      "skill": "pdf",
@@ -3740,7 +3804,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "hidden": false
     },
     {
-     "key": "ecb1f029920d6b1a",
+     "key": "e54adb9ba5716398",
      "kind": "collision",
      "severity": "info",
      "skill": "pdf",
@@ -3796,6 +3860,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "contenders": [],
      "viaHidden": [],
      "manualOnly": false,
+     "off": [],
      "roots": [
       {
        "path": "/home/u/.claude/skills",
@@ -3824,6 +3889,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "contenders": [],
      "viaHidden": [],
      "manualOnly": true,
+     "off": [],
      "roots": [
       {
        "path": "/home/u/work/app/.agents/skills",
@@ -3864,6 +3930,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "contenders": [],
      "viaHidden": [],
      "manualOnly": true,
+     "off": [],
      "roots": [
       {
        "path": "/home/u/.pi/agent/skills",
@@ -3904,6 +3971,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "contenders": [],
      "viaHidden": [],
      "manualOnly": false,
+     "off": [],
      "roots": [
       {
        "path": "/home/u/work/app/.opencode/skills",
@@ -3998,6 +4066,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "contenders": [],
      "viaHidden": [],
      "manualOnly": false,
+     "off": [],
      "roots": [
       {
        "path": "/home/u/work/app/.agents/skills",
@@ -4111,30 +4180,6 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
    "truncated": false,
    "binary": false
   },
-  "/home/u/.codex/skills/graphify|SKILL.md": {
-   "id": "/home/u/.codex/skills/graphify",
-   "file": "SKILL.md",
-   "text": "---\nname: graphify\ndescription: Turns a codebase into a knowledge graph.\n---\n\n# graphify\n\nCodex variant.\n",
-   "size": 105,
-   "truncated": false,
-   "binary": false
-  },
-  "/home/u/.codex/skills/graphify|references/notes.md": {
-   "id": "/home/u/.codex/skills/graphify",
-   "file": "references/notes.md",
-   "text": "# Notes\n\nSee SKILL.md.\n",
-   "size": 23,
-   "truncated": false,
-   "binary": false
-  },
-  "/home/u/.codex/skills/graphify|scripts/run.py": {
-   "id": "/home/u/.codex/skills/graphify",
-   "file": "scripts/run.py",
-   "text": "print(\"run\")\n",
-   "size": 13,
-   "truncated": false,
-   "binary": false
-  },
   "/home/u/.agents/skills/graphify|SKILL.md": {
    "id": "/home/u/.agents/skills/graphify",
    "file": "SKILL.md",
@@ -4153,6 +4198,30 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
   },
   "/home/u/.agents/skills/graphify|scripts/run.py": {
    "id": "/home/u/.agents/skills/graphify",
+   "file": "scripts/run.py",
+   "text": "print(\"run\")\n",
+   "size": 13,
+   "truncated": false,
+   "binary": false
+  },
+  "/home/u/.codex/skills/graphify|SKILL.md": {
+   "id": "/home/u/.codex/skills/graphify",
+   "file": "SKILL.md",
+   "text": "---\nname: graphify\ndescription: Turns a codebase into a knowledge graph.\n---\n\n# graphify\n\nCodex variant.\n",
+   "size": 105,
+   "truncated": false,
+   "binary": false
+  },
+  "/home/u/.codex/skills/graphify|references/notes.md": {
+   "id": "/home/u/.codex/skills/graphify",
+   "file": "references/notes.md",
+   "text": "# Notes\n\nSee SKILL.md.\n",
+   "size": 23,
+   "truncated": false,
+   "binary": false
+  },
+  "/home/u/.codex/skills/graphify|scripts/run.py": {
+   "id": "/home/u/.codex/skills/graphify",
    "file": "scripts/run.py",
    "text": "print(\"run\")\n",
    "size": 13,

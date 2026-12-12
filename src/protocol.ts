@@ -1,6 +1,6 @@
 // The panel <-> worker contract, declared once: src/panel.tsx and src/worker.ts both read it.
 // Type imports only: the panel runs without Node and must not load core modules that use it.
-import type { AgentId, Cell, CellState, InstallStatus, ProblemKind, Verification } from './core/model.ts'
+import type { AgentId, Cell, CellState, InstallStatus, ProblemKind, TurnedOff, Verification } from './core/model.ts'
 import type { UsageSummary } from './core/usage.ts'
 
 export type { LoadEvent, LoadStat, Match, UsageSummary } from './core/usage.ts'
@@ -95,6 +95,8 @@ export type DetailAgent = {
   contenders: string[]
   viaHidden: string[]
   manualOnly: boolean
+  /** Copies the agent's settings turn off, with the settings file that does it. */
+  off: TurnedOff[]
   roots: ViewRoot[]
 }
 

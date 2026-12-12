@@ -93,7 +93,8 @@ export function buildCells(
         unstable: false,
         shadowing: false,
         redundant: false,
-        diverged: false
+        diverged: false,
+        off: (agent.disabled[name]?.length ?? 0) > 0
       }
       continue
     }
@@ -106,7 +107,8 @@ export function buildCells(
       unstable: skill.contenders.length > 0,
       shadowing: skill.shadowed.length > 0,
       redundant: skill.redundant.length > 0,
-      diverged: disagree && contents.size > 1
+      diverged: disagree && contents.size > 1,
+      off: false
     }
   }
   return cells

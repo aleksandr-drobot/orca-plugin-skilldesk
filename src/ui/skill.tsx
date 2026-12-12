@@ -23,7 +23,7 @@ import { languageOf, shortHash, stripFrontmatter, tildify } from '../core/text.t
 import { fill, type Strings } from '../i18n.ts'
 import type { DetailAgent, DetailInstall, SkillDetail, UsageSummary, ViewProblem } from '../protocol.ts'
 import { ago, dateOf, day, labelOf, tone } from './format.ts'
-import { detail, detailLoading, fileView, hideProblem, loadFile, selected, usage } from './state.ts'
+import { detail, detailLoading, fileView, hideProblem, intendProblem, loadFile, selected, usage } from './state.ts'
 
 /** One line per agent that sees the skill or loaded it: how often, when last, and which copy it read. */
 function loadItems(d: SkillDetail, log: UsageSummary, t: Strings): KeyValueItem[] {
@@ -128,10 +128,28 @@ function ProblemCallout({ d, problem, t }: { d: SkillDetail; problem: ViewProble
             {fill(t.morePaths, { count: problem.paths.length - MAX_PATHS })}
           </Text>
         ) : null}
+        {problem.intended ? (
+          <Text size="xs" muted>
+            {t.intendedNote}
+          </Text>
+        ) : null}
         <Row>
-          <Button size="xs" variant="ghost" onPress={() => hideProblem(problem.key, !problem.hidden)}>
-            {problem.hidden ? t.unhide : t.hide}
-          </Button>
+          {problem.intended ? (
+            <Button size="xs" variant="ghost" onPress={() => intendProblem(problem.intentKey, false)}>
+              {t.unintend}
+            </Button>
+          ) : null}
+          {problem.intended ? null : (
+            <Button size="xs" variant="ghost" onPress={() => hideProblem(problem.key, !problem.hidden)}>
+              {problem.hidden ? t.unhide : t.hide}
+            </Button>
+          )}
+          {/* A broken link or an unreadable skill is never "intended": it only hides until fixed. */}
+          {problem.intended || problem.severity === 'error' ? null : (
+            <Button size="xs" variant="ghost" onPress={() => intendProblem(problem.intentKey, true)}>
+              {t.intend}
+            </Button>
+          )}
         </Row>
       </Stack>
     </Callout>

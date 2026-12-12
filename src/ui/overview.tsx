@@ -72,7 +72,7 @@ function ProblemItem({ snap, problem, t, withKind = false }: { snap: Snapshot; p
       key={problem.key}
       icon={icon(problem.severity)}
       title={skill ? (withKind ? `${skill} — ${title}` : skill) : title}
-      description={[agents, `${where}${more}`].filter((s) => s !== '').join(' · ')}
+      description={[problem.intended ? t.intendedTag : '', agents, `${where}${more}`].filter((s) => s !== '').join(' · ')}
       onPress={skill ? () => openSkill(skill) : undefined}
     />
   )

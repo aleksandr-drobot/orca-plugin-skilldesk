@@ -16,7 +16,12 @@ export type ViewProblem = {
   agents: AgentId[]
   /** Installation paths, absolute. */
   paths: string[]
+  /** Kept out of the list: hidden until its content changes, or marked intended. */
   hidden: boolean
+  /** Stable while the same copies and agents are involved, whatever their content; what a mark "intended" is stored under. */
+  intentKey: string
+  /** Marked intended: stays hidden when the copies are updated. */
+  intended: boolean
 }
 
 export type ViewRoot = { path: string; exists: boolean; scope: 'global' | 'project'; untrusted: boolean }
@@ -125,6 +130,8 @@ declare module 'orca' {
     'skill.file': { input: WorkspaceInput & { id: string; file?: string }; output: FileContent }
     /** Hides a problem until the content it is about changes, or shows it again. */
     'problem.hide': { input: { key: string; hidden: boolean }; output: { ok: true } }
+    /** Marks a problem intended (by its `intentKey`) so updates of the copies keep it hidden, or takes the mark back. */
+    'problem.intend': { input: { key: string; intended: boolean }; output: { ok: true } }
     /** Skills agents in Orca tabs loaded, per skill and agent, and the latest loads. */
     'usage.get': { input: Record<string, never> | undefined; output: UsageSummary }
     /** Forgets every recorded load and starts counting again now. */

@@ -37,6 +37,7 @@ export const runtime = {
 }
 
 const HIDDEN = 'hidden'
+const INTENDED = 'intended'
 const USAGE = 'usage'
 /** Stage 0 probe data, no longer used. */
 const OLD_KEYS = ['probe.events', 'probe.launches', 'probe.counts']
@@ -107,6 +108,9 @@ export default function activate(orca: OrcaWorkerApi): void {
 
   const hidden = async (): Promise<Record<string, number>> =>
     ((await orca.storage.get(HIDDEN)) as Record<string, number> | null) ?? {}
+  const intended = async (): Promise<Record<string, number>> =>
+    ((await orca.storage.get(INTENDED)) as Record<string, number> | null) ?? {}
+  const marks = async () => ({ hidden: await hidden(), intended: await intended() })
 
   async function workspaceOf(input: WorkspaceInput): Promise<ViewWorkspace> {
     const none: ViewWorkspace = { id: null, name: null, path: null, repoRoot: null, remote: false }
@@ -286,12 +290,12 @@ export default function activate(orca: OrcaWorkerApi): void {
 
   orca.panels.handle('inventory.get', async (input) => {
     const { inventory, ms, workspace } = await current(input ?? {}, input?.refresh === true)
-    return buildSnapshot(inventory, workspace, ms, await hidden())
+    return buildSnapshot(inventory, workspace, ms, await marks())
   })
 
   orca.panels.handle('skill.detail', async (input) => {
     const { inventory } = await current(input)
-    return buildDetail(inventory, input.name, await hidden())
+    return buildDetail(inventory, input.name, await marks())
   })
 
   orca.panels.handle('skill.file', async (input): Promise<FileContent> => {
@@ -313,6 +317,15 @@ export default function activate(orca: OrcaWorkerApi): void {
     if (hide) all[key] = Date.now()
     else delete all[key]
     await orca.storage.set(HIDDEN, capHidden(all))
+    orca.panels.post('inventory.changed', { at: Date.now() })
+    return { ok: true as const }
+  })
+
+  orca.panels.handle('problem.intend', async ({ key, intended: intend }) => {
+    const all = await intended()
+    if (intend) all[key] = Date.now()
+    else delete all[key]
+    await orca.storage.set(INTENDED, capHidden(all))
     orca.panels.post('inventory.changed', { at: Date.now() })
     return { ok: true as const }
   })

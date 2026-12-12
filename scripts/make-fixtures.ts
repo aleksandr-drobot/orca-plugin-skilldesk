@@ -15,11 +15,11 @@ try {
   const { project } = await demoHome(t)
   const inventory = await buildInventory({ env: t.env(), project })
   const workspace = { id: 'ws-app', name: 'app', path: project, repoRoot: inventory.project?.repoRoot ?? null, remote: false }
-  const snapshot = buildSnapshot(inventory, workspace, 42, {})
+  const snapshot = buildSnapshot(inventory, workspace, 42)
   const details: Record<string, SkillDetail | null> = {}
   const files: Record<string, FileContent> = {}
   for (const skill of snapshot.skills) {
-    const detail = await buildDetail(inventory, skill.name, {})
+    const detail = await buildDetail(inventory, skill.name)
     details[skill.name] = detail
     for (const inst of detail?.installs ?? []) {
       if (!inst.realPath || inst.kind !== 'dir') continue

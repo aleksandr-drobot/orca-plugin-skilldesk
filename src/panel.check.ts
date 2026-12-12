@@ -9,6 +9,7 @@ const noLoads: UsageSummary = { since: Date.now(), seen: {}, stats: {}, recent: 
 const requests = {
   'skill.detail': (input: { name: string }) => demo.details[input.name] ?? null,
   'problem.hide': { ok: true as const },
+  'problem.intend': { ok: true as const },
   'usage.get': () => demoUsage(),
   'usage.clear': { ok: true as const }
 }

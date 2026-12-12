@@ -2,7 +2,7 @@
 // for one render) and, on demand, the detail of one skill.
 import type { DetailAgent, DetailInstall, SkillDetail, Snapshot, ViewAgent, ViewProblem, ViewRoot, ViewSkill, ViewWorkspace } from '../protocol.ts'
 import { listFiles } from './files.ts'
-import { problemKey } from './hide.ts'
+import { intentKey, problemKey } from './hide.ts'
 import type { AgentView, Inventory, Problem } from './model.ts'
 
 const RANK = { error: 0, warning: 1, info: 2 } as const
@@ -11,15 +11,22 @@ function roots(agent: AgentView): ViewRoot[] {
   return agent.roots.map((r) => ({ path: r.path, exists: r.exists, scope: r.scope, untrusted: r.skipped === 'untrusted' }))
 }
 
-export function viewProblems(inv: Inventory, hidden: Readonly<Record<string, number>>): ViewProblem[] {
+/** Problems the person hid (by `key`) or marked intended (by `intentKey`). */
+export type Marks = { hidden: Readonly<Record<string, number>>; intended: Readonly<Record<string, number>> }
+
+const NO_MARKS: Marks = { hidden: {}, intended: {} }
+
+export function viewProblems(inv: Inventory, marks: Marks = NO_MARKS): ViewProblem[] {
   return inv.problems.map((p: Problem) => {
     const key = problemKey(p, inv.installations)
-    return { key, kind: p.kind, severity: p.severity, skill: p.skill, agents: p.agents, paths: p.installations, hidden: key in hidden }
+    const intent = intentKey(p)
+    const intended = intent in marks.intended
+    return { key, kind: p.kind, severity: p.severity, skill: p.skill, agents: p.agents, paths: p.installations, hidden: key in marks.hidden || intended, intentKey: intent, intended }
   })
 }
 
-export function buildSnapshot(inv: Inventory, workspace: ViewWorkspace, ms: number, hidden: Readonly<Record<string, number>>): Snapshot {
-  const problems = viewProblems(inv, hidden)
+export function buildSnapshot(inv: Inventory, workspace: ViewWorkspace, ms: number, marks: Marks = NO_MARKS): Snapshot {
+  const problems = viewProblems(inv, marks)
   const bySkill = new Map<string, ViewProblem[]>()
   for (const p of problems) {
     if (p.skill === null || p.hidden) continue
@@ -62,7 +69,7 @@ function mainInstall(inv: Inventory, name: string): string | null {
   return best ?? inv.skills.find((s) => s.name === name)?.installations.find((id) => inv.installations[id]?.status !== 'broken-link') ?? null
 }
 
-export async function buildDetail(inv: Inventory, name: string, hidden: Readonly<Record<string, number>>): Promise<SkillDetail | null> {
+export async function buildDetail(inv: Inventory, name: string, marks: Marks = NO_MARKS): Promise<SkillDetail | null> {
   const row = inv.skills.find((s) => s.name === name)
   if (!row) return null
   const scopeOf = (id: string): 'global' | 'project' => {
@@ -117,7 +124,7 @@ export async function buildDetail(inv: Inventory, name: string, hidden: Readonly
         roots: roots(a)
       }
     })
-  const problems = viewProblems(inv, hidden).filter((p) => p.skill === name)
+  const problems = viewProblems(inv, marks).filter((p) => p.skill === name)
   return {
     name,
     description: row.description,

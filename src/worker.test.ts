@@ -94,6 +94,29 @@ test('worker: a hide is stored and shown in the next snapshot', async () => {
   }
 })
 
+test('worker: a mark "intended" is stored apart from hides and shown in the next snapshot', async () => {
+  const t = await tempTree()
+  const { worker } = await setup(t)
+  try {
+    const before = await worker.request('inventory.get', {})
+    const problem = before.problems.find((p) => p.kind === 'agents-disagree' && p.skill === 'pdf')
+    assert.ok(problem)
+    await worker.request('problem.intend', { key: problem.intentKey, intended: true })
+    assert.ok(problem.intentKey in (worker.host.data().storage.intended as Record<string, number>))
+    assert.equal(worker.host.data().storage.hidden, undefined)
+    assert.equal(worker.posts.at(-1)?.event, 'inventory.changed')
+    const after = await worker.request('inventory.get', {})
+    const shown = after.problems.find((p) => p.intentKey === problem.intentKey)
+    assert.deepEqual([shown?.hidden, shown?.intended], [true, true])
+    await worker.request('problem.intend', { key: problem.intentKey, intended: false })
+    const cleared = await worker.request('inventory.get', {})
+    assert.equal(cleared.problems.find((p) => p.intentKey === problem.intentKey)?.intended, false)
+  } finally {
+    await worker.deactivate()
+    await t.cleanup()
+  }
+})
+
 test('worker: a change on disk reaches the panel, a read does not', async () => {
   const t = await tempTree()
   const { worker } = await setup(t)

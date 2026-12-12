@@ -16,7 +16,8 @@ Status: v0.2.0, a read-only sidebar panel in Orca that also tracks which skills 
   copies, `?` a copy picked at random, `ᵐ` only when called by name, `⊘` turned off in the agent's
   settings (Codex `[[skills.config]]`, OpenCode `permission.skill`), `✕` a broken link, `≠` agents
   load different content. Search, Global / Project / All, one agent, problems only.
-- **Skill**: its problems (each can be hidden until the copies it is about change), how often and
+- **Skill**: its problems (each can be hidden until the copies it is about change, or marked intended
+  so updates of those copies keep it hidden while a copy coming or going shows it again), how often and
   when each agent loaded it, what each agent does with it and the folders it reads in order, every
   copy on disk with its link chain, hash, date and files, and the file itself: `SKILL.md` as
   Markdown, other files as code.

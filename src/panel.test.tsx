@@ -12,6 +12,7 @@ function file(input: { id: string; file?: string }): FileContent {
 
 function host(extra: Record<string, unknown> = {}) {
   const hides: { key: string; hidden: boolean }[] = []
+  const intends: { key: string; intended: boolean }[] = []
   const inventoryCalls: unknown[] = []
   const usageCalls: unknown[] = []
   const clears: unknown[] = []
@@ -27,6 +28,10 @@ function host(extra: Record<string, unknown> = {}) {
         hides.push(input)
         return { ok: true as const }
       },
+      'problem.intend': (input) => {
+        intends.push(input)
+        return { ok: true as const }
+      },
       'usage.get': (input) => {
         usageCalls.push(input)
         return demoUsage()
@@ -38,7 +43,7 @@ function host(extra: Record<string, unknown> = {}) {
       ...extra
     }
   })
-  return { h, hides, inventoryCalls, usageCalls, clears }
+  return { h, hides, intends, inventoryCalls, usageCalls, clears }
 }
 
 test('overview: agents found, the one missing, problems first', async () => {
@@ -130,6 +135,41 @@ test('hide a problem from the skill view', async () => {
   await view.press({ text: 'Hide until it changes' })
   assert.equal(hides.length, 1)
   assert.equal(hides[0]?.hidden, true)
+  await view.unmount()
+})
+
+test('mark a problem intended, and take the mark back', async () => {
+  const { h, intends } = host()
+  const view = await mount(panel, { host: h })
+  await view.select({ label: 'SkillDesk views' }, 'skills')
+  await view.activateRow({ label: 'Skills', type: 'Table' }, 'pdf')
+  const problem = demo.details.pdf?.problems.find((p) => p.kind === 'agents-disagree')
+  assert.ok(problem)
+  await view.press({ text: 'This is intended' })
+  assert.deepEqual(intends, [{ key: problem.intentKey, intended: true }])
+  await view.unmount()
+
+  // A detail whose problem is marked: the note, and only the button that takes the mark back.
+  const pdf = demo.details.pdf
+  assert.ok(pdf)
+  const marked = { ...pdf, problems: pdf.problems.map((p) => ({ ...p, hidden: true, intended: true })) }
+  const again = host({ 'skill.detail': () => marked })
+  const view2 = await mount(panel, { host: again.h })
+  await view2.select({ label: 'SkillDesk views' }, 'skills')
+  await view2.activateRow({ label: 'Skills', type: 'Table' }, 'pdf')
+  assert.ok(view2.find({ text: /^Marked as intended/ }))
+  assert.equal(view2.find({ text: 'This is intended' }), null)
+  assert.equal(view2.find({ text: 'Hide until it changes' }), null)
+  await view2.press({ text: 'Not intended any more' })
+  assert.deepEqual(again.intends, [{ key: problem.intentKey, intended: false }])
+  await view2.unmount()
+})
+
+test('a broken link can be hidden but not marked intended', async () => {
+  const view = await mount(panel, { host: host().h })
+  await view.press({ type: 'ListItem', label: 'old-tool' })
+  assert.ok(view.find({ text: 'Hide until it changes' }))
+  assert.equal(view.find({ text: 'This is intended' }), null)
   await view.unmount()
 })
 

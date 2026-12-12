@@ -922,7 +922,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
   ],
   "problems": [
    {
-    "key": "58ee4daf36a33831",
+    "key": "8ee9a6ce60a79c01",
     "kind": "broken-link",
     "severity": "error",
     "skill": "old-tool",
@@ -935,10 +935,12 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
     "paths": [
      "/home/u/.agents/skills/old-tool"
     ],
-    "hidden": false
+    "hidden": false,
+    "intentKey": "e108ce5ffa3209b4",
+    "intended": false
    },
    {
-    "key": "1d1448b56597aabf",
+    "key": "38983bb137bcd340",
     "kind": "agents-disagree",
     "severity": "warning",
     "skill": "graphify",
@@ -955,10 +957,12 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "/home/u/.agents/skills/graphify",
      "/home/u/.config/opencode/skills/graphify"
     ],
-    "hidden": false
+    "hidden": false,
+    "intentKey": "bc7cfb855847697d",
+    "intended": false
    },
    {
-    "key": "e8dd065bccd52e98",
+    "key": "1d87e4c433ef26fc",
     "kind": "agents-disagree",
     "severity": "warning",
     "skill": "pdf",
@@ -972,10 +976,12 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "/home/u/.claude/skills/synced/bucket-1/pdf",
      "/home/u/.agents/skills/synced/bucket-1/pdf"
     ],
-    "hidden": false
+    "hidden": false,
+    "intentKey": "f07cfdd68ae75113",
+    "intended": false
    },
    {
-    "key": "6a13837e4c366e42",
+    "key": "f142a09876519d58",
     "kind": "duplicate-visible",
     "severity": "warning",
     "skill": "graphify",
@@ -986,10 +992,12 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "/home/u/.codex/skills/graphify",
      "/home/u/.agents/skills/graphify"
     ],
-    "hidden": false
+    "hidden": false,
+    "intentKey": "7070c734515cae78",
+    "intended": false
    },
    {
-    "key": "71bb0fcd84f028d8",
+    "key": "18eed16267b1edb4",
     "kind": "hidden-loaded",
     "severity": "warning",
     "skill": "emulator",
@@ -999,10 +1007,12 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
     "paths": [
      "/home/u/.agents/skills/.trash/1/emulator"
     ],
-    "hidden": false
+    "hidden": false,
+    "intentKey": "f47870c65b6ff50f",
+    "intended": false
    },
    {
-    "key": "97348efae76de8c8",
+    "key": "18cedbc83622d94e",
     "kind": "name-mismatch",
     "severity": "warning",
     "skill": "desk-computer-use",
@@ -1015,10 +1025,12 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
     "paths": [
      "/home/u/.agents/skills/computer-use"
     ],
-    "hidden": false
+    "hidden": false,
+    "intentKey": "4ad0cebbe7f1c28a",
+    "intended": false
    },
    {
-    "key": "daf3f9e8f2512525",
+    "key": "a6c701f15cb18a84",
     "kind": "unstable-winner",
     "severity": "warning",
     "skill": "emulator",
@@ -1029,10 +1041,12 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "/home/u/.agents/skills/.trash/1/emulator",
      "/home/u/.agents/skills/.trash/2/emulator"
     ],
-    "hidden": false
+    "hidden": false,
+    "intentKey": "708179e49efab9ed",
+    "intended": false
    },
    {
-    "key": "f4b780eee0571e50",
+    "key": "7f85685dedd530f9",
     "kind": "collision",
     "severity": "info",
     "skill": "emulator",
@@ -1043,10 +1057,12 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "/home/u/.agents/skills/.trash/1/emulator",
      "/home/u/.agents/skills/.trash/2/emulator"
     ],
-    "hidden": false
+    "hidden": false,
+    "intentKey": "2cf92d1474f2fe76",
+    "intended": false
    },
    {
-    "key": "ac8a7ec211fd9529",
+    "key": "1969e48ab6ed7ac0",
     "kind": "collision",
     "severity": "info",
     "skill": "graphify",
@@ -1058,10 +1074,12 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "/home/u/.agents/skills/graphify",
      "/home/u/.claude/skills/graphify"
     ],
-    "hidden": false
+    "hidden": false,
+    "intentKey": "4d227321df864f67",
+    "intended": false
    },
    {
-    "key": "e54adb9ba5716398",
+    "key": "aacfe92abaf6af6b",
     "kind": "collision",
     "severity": "info",
     "skill": "pdf",
@@ -1072,10 +1090,12 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "/home/u/.agents/skills/synced/bucket-1/pdf",
      "/home/u/.claude/skills/synced/bucket-1/pdf"
     ],
-    "hidden": false
+    "hidden": false,
+    "intentKey": "3e8f5d3f00b1033e",
+    "intended": false
    },
    {
-    "key": "407624e2924749dc",
+    "key": "ccee19586436d9b9",
     "kind": "redundant-path",
     "severity": "info",
     "skill": "desk-computer-use",
@@ -1086,10 +1106,12 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "/home/u/.agents/skills/computer-use",
      "/home/u/.agents/skills/desk-computer-use"
     ],
-    "hidden": false
+    "hidden": false,
+    "intentKey": "da965733c035ab37",
+    "intended": false
    },
    {
-    "key": "d9a763dc3998ebcc",
+    "key": "5cbd0f2896b83e65",
     "kind": "redundant-path",
     "severity": "info",
     "skill": "desk-computer-use",
@@ -1100,10 +1122,12 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "/home/u/.agents/skills/computer-use",
      "/home/u/.agents/skills/desk-computer-use"
     ],
-    "hidden": false
+    "hidden": false,
+    "intentKey": "c20e33ba54bc04fb",
+    "intended": false
    },
    {
-    "key": "4d66e925f393f970",
+    "key": "9b9bd99e1acad381",
     "kind": "redundant-path",
     "severity": "info",
     "skill": "desk-computer-use",
@@ -1114,10 +1138,12 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "/home/u/.agents/skills/computer-use",
      "/home/u/.agents/skills/desk-computer-use"
     ],
-    "hidden": false
+    "hidden": false,
+    "intentKey": "75dea64814087c67",
+    "intended": false
    },
    {
-    "key": "3b39a470d1c9a67d",
+    "key": "c6d19d5e8c4b255c",
     "kind": "redundant-path",
     "severity": "info",
     "skill": "desk-computer-use",
@@ -1128,10 +1154,12 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "/home/u/.agents/skills/computer-use",
      "/home/u/.agents/skills/desk-computer-use"
     ],
-    "hidden": false
+    "hidden": false,
+    "intentKey": "ced9144050f78c51",
+    "intended": false
    },
    {
-    "key": "071f9cf28047bdb7",
+    "key": "64a94a9ba1622a26",
     "kind": "redundant-path",
     "severity": "info",
     "skill": "docker",
@@ -1142,10 +1170,12 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "/home/u/.pi/agent/skills/docker",
      "/home/u/.agents/skills/docker"
     ],
-    "hidden": false
+    "hidden": false,
+    "intentKey": "5af1374051a26d57",
+    "intended": false
    },
    {
-    "key": "f935ba552d9c3bec",
+    "key": "c1ac0aa185fbd01b",
     "kind": "untrusted-project",
     "severity": "info",
     "skill": null,
@@ -1155,7 +1185,9 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
     "paths": [
      "/home/u/work/app/.agents/skills/deploy"
     ],
-    "hidden": false
+    "hidden": false,
+    "intentKey": "b62d5f3eb2e22aa5",
+    "intended": false
    }
   ]
  },
@@ -1744,7 +1776,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
    ],
    "problems": [
     {
-     "key": "97348efae76de8c8",
+     "key": "18cedbc83622d94e",
      "kind": "name-mismatch",
      "severity": "warning",
      "skill": "desk-computer-use",
@@ -1757,10 +1789,12 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "paths": [
       "/home/u/.agents/skills/computer-use"
      ],
-     "hidden": false
+     "hidden": false,
+     "intentKey": "4ad0cebbe7f1c28a",
+     "intended": false
     },
     {
-     "key": "407624e2924749dc",
+     "key": "ccee19586436d9b9",
      "kind": "redundant-path",
      "severity": "info",
      "skill": "desk-computer-use",
@@ -1771,10 +1805,12 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
       "/home/u/.agents/skills/computer-use",
       "/home/u/.agents/skills/desk-computer-use"
      ],
-     "hidden": false
+     "hidden": false,
+     "intentKey": "da965733c035ab37",
+     "intended": false
     },
     {
-     "key": "d9a763dc3998ebcc",
+     "key": "5cbd0f2896b83e65",
      "kind": "redundant-path",
      "severity": "info",
      "skill": "desk-computer-use",
@@ -1785,10 +1821,12 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
       "/home/u/.agents/skills/computer-use",
       "/home/u/.agents/skills/desk-computer-use"
      ],
-     "hidden": false
+     "hidden": false,
+     "intentKey": "c20e33ba54bc04fb",
+     "intended": false
     },
     {
-     "key": "4d66e925f393f970",
+     "key": "9b9bd99e1acad381",
      "kind": "redundant-path",
      "severity": "info",
      "skill": "desk-computer-use",
@@ -1799,10 +1837,12 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
       "/home/u/.agents/skills/computer-use",
       "/home/u/.agents/skills/desk-computer-use"
      ],
-     "hidden": false
+     "hidden": false,
+     "intentKey": "75dea64814087c67",
+     "intended": false
     },
     {
-     "key": "3b39a470d1c9a67d",
+     "key": "c6d19d5e8c4b255c",
      "kind": "redundant-path",
      "severity": "info",
      "skill": "desk-computer-use",
@@ -1813,7 +1853,9 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
       "/home/u/.agents/skills/computer-use",
       "/home/u/.agents/skills/desk-computer-use"
      ],
-     "hidden": false
+     "hidden": false,
+     "intentKey": "ced9144050f78c51",
+     "intended": false
     }
    ],
    "main": "/home/u/.agents/skills/computer-use"
@@ -2123,7 +2165,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
    ],
    "problems": [
     {
-     "key": "071f9cf28047bdb7",
+     "key": "64a94a9ba1622a26",
      "kind": "redundant-path",
      "severity": "info",
      "skill": "docker",
@@ -2134,7 +2176,9 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
       "/home/u/.pi/agent/skills/docker",
       "/home/u/.agents/skills/docker"
      ],
-     "hidden": false
+     "hidden": false,
+     "intentKey": "5af1374051a26d57",
+     "intended": false
     }
    ],
    "main": "/home/u/.agents/skills/docker"
@@ -2438,7 +2482,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
    ],
    "problems": [
     {
-     "key": "71bb0fcd84f028d8",
+     "key": "18eed16267b1edb4",
      "kind": "hidden-loaded",
      "severity": "warning",
      "skill": "emulator",
@@ -2448,10 +2492,12 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "paths": [
       "/home/u/.agents/skills/.trash/1/emulator"
      ],
-     "hidden": false
+     "hidden": false,
+     "intentKey": "f47870c65b6ff50f",
+     "intended": false
     },
     {
-     "key": "daf3f9e8f2512525",
+     "key": "a6c701f15cb18a84",
      "kind": "unstable-winner",
      "severity": "warning",
      "skill": "emulator",
@@ -2462,10 +2508,12 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
       "/home/u/.agents/skills/.trash/1/emulator",
       "/home/u/.agents/skills/.trash/2/emulator"
      ],
-     "hidden": false
+     "hidden": false,
+     "intentKey": "708179e49efab9ed",
+     "intended": false
     },
     {
-     "key": "f4b780eee0571e50",
+     "key": "7f85685dedd530f9",
      "kind": "collision",
      "severity": "info",
      "skill": "emulator",
@@ -2476,7 +2524,9 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
       "/home/u/.agents/skills/.trash/1/emulator",
       "/home/u/.agents/skills/.trash/2/emulator"
      ],
-     "hidden": false
+     "hidden": false,
+     "intentKey": "2cf92d1474f2fe76",
+     "intended": false
     }
    ],
    "main": "/home/u/.agents/skills/.trash/1/emulator"
@@ -2838,7 +2888,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
    ],
    "problems": [
     {
-     "key": "1d1448b56597aabf",
+     "key": "38983bb137bcd340",
      "kind": "agents-disagree",
      "severity": "warning",
      "skill": "graphify",
@@ -2855,10 +2905,12 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
       "/home/u/.agents/skills/graphify",
       "/home/u/.config/opencode/skills/graphify"
      ],
-     "hidden": false
+     "hidden": false,
+     "intentKey": "bc7cfb855847697d",
+     "intended": false
     },
     {
-     "key": "6a13837e4c366e42",
+     "key": "f142a09876519d58",
      "kind": "duplicate-visible",
      "severity": "warning",
      "skill": "graphify",
@@ -2869,10 +2921,12 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
       "/home/u/.codex/skills/graphify",
       "/home/u/.agents/skills/graphify"
      ],
-     "hidden": false
+     "hidden": false,
+     "intentKey": "7070c734515cae78",
+     "intended": false
     },
     {
-     "key": "ac8a7ec211fd9529",
+     "key": "1969e48ab6ed7ac0",
      "kind": "collision",
      "severity": "info",
      "skill": "graphify",
@@ -2884,7 +2938,9 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
       "/home/u/.agents/skills/graphify",
       "/home/u/.claude/skills/graphify"
      ],
-     "hidden": false
+     "hidden": false,
+     "intentKey": "4d227321df864f67",
+     "intended": false
     }
    ],
    "main": "/home/u/.agents/skills/graphify"
@@ -3468,7 +3524,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
    ],
    "problems": [
     {
-     "key": "58ee4daf36a33831",
+     "key": "8ee9a6ce60a79c01",
      "kind": "broken-link",
      "severity": "error",
      "skill": "old-tool",
@@ -3481,7 +3537,9 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
      "paths": [
       "/home/u/.agents/skills/old-tool"
      ],
-     "hidden": false
+     "hidden": false,
+     "intentKey": "e108ce5ffa3209b4",
+     "intended": false
     }
    ],
    "main": null
@@ -3787,7 +3845,7 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
    ],
    "problems": [
     {
-     "key": "e8dd065bccd52e98",
+     "key": "1d87e4c433ef26fc",
      "kind": "agents-disagree",
      "severity": "warning",
      "skill": "pdf",
@@ -3801,10 +3859,12 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
       "/home/u/.claude/skills/synced/bucket-1/pdf",
       "/home/u/.agents/skills/synced/bucket-1/pdf"
      ],
-     "hidden": false
+     "hidden": false,
+     "intentKey": "f07cfdd68ae75113",
+     "intended": false
     },
     {
-     "key": "e54adb9ba5716398",
+     "key": "aacfe92abaf6af6b",
      "kind": "collision",
      "severity": "info",
      "skill": "pdf",
@@ -3815,7 +3875,9 @@ export const demo: { snapshot: Snapshot; details: Record<string, SkillDetail | n
       "/home/u/.agents/skills/synced/bucket-1/pdf",
       "/home/u/.claude/skills/synced/bucket-1/pdf"
      ],
-     "hidden": false
+     "hidden": false,
+     "intentKey": "3e8f5d3f00b1033e",
+     "intended": false
     }
    ],
    "main": "/home/u/.agents/skills/synced/bucket-1/pdf"

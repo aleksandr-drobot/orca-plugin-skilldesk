@@ -119,6 +119,11 @@ export async function hideProblem(key: string, hidden: boolean): Promise<void> {
   await plugin.request('problem.hide', { key, hidden })
 }
 
+/** Marks a problem intended by its `intentKey`, or takes the mark back. */
+export async function intendProblem(key: string, intended: boolean): Promise<void> {
+  await plugin.request('problem.intend', { key, intended })
+}
+
 export function showAgent(agent: string): void {
   set(agentFilter, agent)
   update(query, () => '')

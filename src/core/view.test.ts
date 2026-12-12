@@ -13,7 +13,7 @@ test('snapshot: one row per name, worst problem per skill, hides by key', async 
   try {
     const { project } = await demoHome(t)
     const inv = await buildInventory({ env: t.env(), project })
-    const snap = buildSnapshot(inv, { ...ws, path: project }, 5, {})
+    const snap = buildSnapshot(inv, { ...ws, path: project }, 5)
     assert.deepEqual(
       snap.skills.map((s) => s.name),
       ['deploy', 'desk-computer-use', 'docker', 'emulator', 'graphify', 'jira', 'old-tool', 'pdf', 'review']
@@ -27,7 +27,7 @@ test('snapshot: one row per name, worst problem per skill, hides by key', async 
     // Hiding every graphify problem leaves the skill with none.
     const keys = snap.problems.filter((p) => p.skill === 'graphify').map((p) => p.key)
     const hidden = Object.fromEntries(keys.map((k) => [k, 1]))
-    const after = buildSnapshot(inv, ws, 5, hidden)
+    const after = buildSnapshot(inv, ws, 5, { hidden, intended: {} })
     assert.equal(after.skills.find((s) => s.name === 'graphify')?.severity, null)
     assert.equal(after.problems.filter((p) => p.hidden).length, keys.length)
   } finally {
@@ -39,14 +39,39 @@ test('snapshot: a hide lapses when the content it is about changes', async () =>
   const t = await tempTree()
   try {
     await demoHome(t)
-    const first = buildSnapshot(await buildInventory({ env: t.env(), project: null }), ws, 1, {})
+    const first = buildSnapshot(await buildInventory({ env: t.env(), project: null }), ws, 1)
     const key = first.problems.find((p) => p.kind === 'agents-disagree' && p.skill === 'pdf')?.key as string
-    assert.equal(buildSnapshot(await buildInventory({ env: t.env(), project: null }), ws, 1, { [key]: 1 }).problems.find((p) => p.key === key)?.hidden, true)
+    assert.equal(buildSnapshot(await buildInventory({ env: t.env(), project: null }), ws, 1, { hidden: { [key]: 1 }, intended: {} }).problems.find((p) => p.key === key)?.hidden, true)
     await t.file('home/.agents/skills/synced/bucket-1/pdf/extra.md', 'new file')
-    const changed = buildSnapshot(await buildInventory({ env: t.env(), project: null }), ws, 1, { [key]: 1 })
+    const changed = buildSnapshot(await buildInventory({ env: t.env(), project: null }), ws, 1, { hidden: { [key]: 1 }, intended: {} })
     const pdf = changed.problems.find((p) => p.kind === 'agents-disagree' && p.skill === 'pdf')
     assert.notEqual(pdf?.key, key)
     assert.equal(pdf?.hidden, false)
+  } finally {
+    await t.cleanup()
+  }
+})
+
+test('snapshot: a mark "intended" survives new content, not a new copy', async () => {
+  const t = await tempTree()
+  try {
+    await demoHome(t)
+    const disagree = (snap: ReturnType<typeof buildSnapshot>) => snap.problems.find((p) => p.kind === 'agents-disagree' && p.skill === 'pdf')
+    const first = disagree(buildSnapshot(await buildInventory({ env: t.env(), project: null }), ws, 1))
+    assert.ok(first)
+    const marks = { hidden: {}, intended: { [first.intentKey]: 1 } }
+    const marked = disagree(buildSnapshot(await buildInventory({ env: t.env(), project: null }), ws, 1, marks))
+    assert.deepEqual([marked?.hidden, marked?.intended], [true, true])
+    // New content in a copy: a hide would lapse, the mark stays.
+    await t.file('home/.agents/skills/synced/bucket-1/pdf/extra.md', 'new file')
+    const updated = disagree(buildSnapshot(await buildInventory({ env: t.env(), project: null }), ws, 1, marks))
+    assert.notEqual(updated?.key, first.key)
+    assert.deepEqual([updated?.intentKey, updated?.hidden, updated?.intended], [first.intentKey, true, true])
+    // A new copy that OpenCode loads first: the problem is about other copies now and shows again.
+    await t.skill('home/.config/opencode/skills/pdf', { description: 'Reads and fills PDF files.', body: '# pdf\n\nThird copy.' })
+    const grown = disagree(buildSnapshot(await buildInventory({ env: t.env(), project: null }), ws, 1, marks))
+    assert.notEqual(grown?.intentKey, first.intentKey)
+    assert.deepEqual([grown?.hidden, grown?.intended], [false, false])
   } finally {
     await t.cleanup()
   }
@@ -57,7 +82,7 @@ test('detail: what each agent loads, the copy most agents load, the files', asyn
   try {
     await demoHome(t)
     const inv = await buildInventory({ env: t.env(), project: null })
-    const d = await buildDetail(inv, 'graphify', {})
+    const d = await buildDetail(inv, 'graphify')
     assert.ok(d)
     assert.equal(d.main, t.path('home/.agents/skills/graphify'))
     assert.deepEqual(
@@ -71,9 +96,9 @@ test('detail: what each agent loads, the copy most agents load, the files', asyn
       ]
     )
     assert.deepEqual(d.installs.find((i) => i.id === d.main)?.files, ['SKILL.md', 'references/notes.md', 'scripts/run.py'])
-    const broken = await buildDetail(inv, 'old-tool', {})
+    const broken = await buildDetail(inv, 'old-tool')
     assert.deepEqual([broken?.installs[0]?.status, broken?.main], ['broken-link', null])
-    assert.equal(await buildDetail(inv, 'nothing', {}), null)
+    assert.equal(await buildDetail(inv, 'nothing'), null)
   } finally {
     await t.cleanup()
   }

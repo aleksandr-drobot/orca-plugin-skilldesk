@@ -157,7 +157,7 @@ export function Overview({ snap, t }: { snap: Snapshot; t: Strings }) {
             columns={[
               { key: 'agent', label: t.agentCol, minWidth: 'sm' },
               { key: 'skills', label: t.skillsCol, align: 'end', width: 'xs' },
-              ...(log ? [{ key: 'used', label: t.usedCol, align: 'end' as const, width: 'xs' as const }] : []),
+              ...(log ? [{ key: 'used', label: t.usedCol, align: 'end' as const, width: 'sm' as const }] : []),
               { key: 'check', label: t.checkCol, width: 'sm', hideBelow: 'sm' }
             ]}
             rows={detected.map((a) => ({
@@ -172,6 +172,11 @@ export function Overview({ snap, t }: { snap: Snapshot; t: Strings }) {
             onRowAction={({ key }) => showAgent(key)}
           />
         )}
+        {log && detected.length > 0 ? (
+          <Text muted size="xs">
+            {[t.usedNote, log.since > now - RECENT_MS ? fill(t.usedSince, { date: dateOf(log.since) }) : ''].filter(Boolean).join(' ')}
+          </Text>
+        ) : null}
         {absent.length > 0 ? (
           <Text muted size="sm">
             {fill(t.notInstalled, { list: absent.map((a) => a.label).join(', ') })}

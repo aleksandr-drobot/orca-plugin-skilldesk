@@ -50,6 +50,10 @@ test('overview: agents found, the one missing, problems first', async () => {
   const view = await mount(panel, { host: host().h })
   assert.deepEqual(view.rowsOf({ label: 'Agents' }), ['claude', 'codex', 'pi', 'opencode', 'gemini'])
   assert.ok(view.find({ text: 'Not installed: Antigravity CLI' }))
+  // The period of the Used column is named beside it, not only under Loads.
+  const columns = view.find({ label: 'Agents', type: 'Table' })?.props.columns as { key: string; label: string }[]
+  assert.equal(columns.find((c) => c.key === 'used')?.label, 'Used, 30 d')
+  assert.ok(view.find({ text: /^Used: how many of these skills the agent loaded in the last 30 days/ }))
   // One titled list per kind, naming the skills.
   assert.ok(view.find({ text: 'Broken link · 1' }))
   assert.ok(view.find({ text: 'Agents load different versions · 2' }))

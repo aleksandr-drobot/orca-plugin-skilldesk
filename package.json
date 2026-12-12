@@ -4,6 +4,11 @@
   "private": true,
   "type": "module",
   "license": "MIT",
+  "author": "Aleksandr Drobot",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aleksandr-drobot/orca-plugin-skilldesk.git"
+  },
   "engines": {
     "node": ">=22.18"
   },

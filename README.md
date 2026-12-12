@@ -88,3 +88,7 @@ core's real output for that same synthetic home: after changing the core, rebuil
 
 Code adapted from [erom/orca-plugin-agent-skills](https://github.com/eRom/orca-plugin-agent-skills)
 is listed in [THIRD-PARTY.md](THIRD-PARTY.md).
+
+## License
+
+MIT, see [LICENSE](LICENSE).

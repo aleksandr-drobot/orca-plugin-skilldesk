@@ -5,6 +5,11 @@
   "version": "0.2.0",
   "description": "See which skills each coding agent really loads (Claude Code, Codex, Pi, OpenCode, Gemini CLI, Antigravity CLI), which copy wins, what is broken, shadowed or duplicated, and which skills agents in Orca actually use. Read only.",
   "license": "MIT",
+  "author": {
+    "name": "Aleksandr Drobot",
+    "url": "https://github.com/aleksandr-drobot"
+  },
+  "repository": "https://github.com/aleksandr-drobot/orca-plugin-skilldesk",
   "engines": {
     "orca": ">=1.4.259"
   },

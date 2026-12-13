@@ -3,7 +3,7 @@
   "id": "skilldesk",
   "name": "SkillDesk",
   "version": "0.2.0",
-  "description": "See which skills each coding agent really loads (Claude Code, Codex, Pi, OpenCode, Gemini CLI, Antigravity CLI), which copy wins, what is broken, shadowed or duplicated, and which skills agents in Orca actually use. Read only.",
+  "description": "See which skills each coding agent really loads (Claude Code, Codex, Pi, OpenCode, Gemini CLI, Antigravity CLI), which copy wins, what is broken, shadowed or duplicated, and which skills agents in Orca actually use. Pick skills and insert them into a waiting agent's input. Changes no skill or settings file.",
   "license": "MIT",
   "author": {
     "name": "Aleksandr Drobot",
@@ -22,6 +22,12 @@
     },
     {
       "kind": "workspace:read"
+    },
+    {
+      "kind": "agent:read"
+    },
+    {
+      "kind": "terminal:send"
     }
   ],
   "contributes": {

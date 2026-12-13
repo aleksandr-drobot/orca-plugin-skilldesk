@@ -2,9 +2,10 @@
 
 An Orca plugin that shows which agent skills each coding agent really loads, for Claude Code, Codex,
 Pi, OpenCode, Gemini CLI and Antigravity CLI, and why: which folders an agent reads, which copy wins,
-what it shadows, and what is broken. Read only.
+what it shadows, and what is broken. It changes no skill or settings file; the one thing it does
+besides showing is type the skills you picked into an agent's input.
 
-Status: v0.2.0, a read-only sidebar panel in Orca that also tracks which skills agents load, and the same inventory from a terminal.
+Status: v0.2.0, a sidebar panel in Orca that also tracks which skills agents load, and the same inventory from a terminal.
 
 ## The panel
 
@@ -32,8 +33,15 @@ Status: v0.2.0, a read-only sidebar panel in Orca that also tracks which skills 
 
 It follows the focused workspace and rescans when a skill folder changes; ⟳ forces a rescan. For a
 workspace on another host only global skills are shown. English or Russian, after Orca's language.
-It needs two permissions: its own storage (hidden problems, the load history) and reading the list
-of workspaces. The tool-call hook needs none, but it keeps the worker running while the plugin is on.
+- **Insert into an agent**: select rows in Skills to pick skills; SkillDesk lists them under the
+  table with a button per agent that waits for a message in this workspace. The button types one line
+  into that agent's input, `Use these skills for this task: name (path to SKILL.md), …`, with the
+  copy that agent loads, and does not press Enter: add the task and send it yourself. An agent that
+  is working or asking something is never typed into.
+
+It needs four permissions: its own storage (hidden problems, the load history), reading the list
+of workspaces, reading the agents open in a workspace, and sending text to a terminal (only for the
+insert button). The tool-call hook needs none, but it keeps the worker running while the plugin is on.
 
 ## Inventory from a terminal
 

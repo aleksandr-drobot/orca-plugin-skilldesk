@@ -1,10 +1,101 @@
 // Skills: every skill name with the agents that load it, filtered and searched.
-import { Input, read, Row, Select, set, Stack, Switch, Table, Text } from 'orca'
+import { Button, Callout, Code, Input, read, Row, Select, set, Stack, Switch, Table, Text } from 'orca'
 import { fill, type Strings } from '../i18n.ts'
 import type { Snapshot, ViewSkill } from '../protocol.ts'
 import type { AgentId } from '../core/model.ts'
 import { agentsText, dateOf, lastLoad, loadCount, nameText, RECENT_MS, usedRecently } from './format.ts'
-import { agentFilter, openSkill, problemsOnly, query, scope, selected, sort, usage, useFilter, type ScopeFilter, type UseFilter } from './state.ts'
+import { labelOf } from './format.ts'
+import { CONTROL_GAP, ITEM_GAP, MANY_PICKED, TABLE_HEIGHT } from './metrics.ts'
+import {
+  agentFilter,
+  inserting,
+  insertNote,
+  insertPicked,
+  loadTargets,
+  openSkill,
+  picked,
+  problemsOnly,
+  query,
+  resetFilters,
+  scope,
+  setPicked,
+  sort,
+  targetId,
+  targets,
+  usage,
+  useFilter,
+  type ScopeFilter,
+  type UseFilter
+} from './state.ts'
+
+
+/** The picked skills and the button that types them into a waiting agent's input. */
+function Basket({ snap, t }: { snap: Snapshot; t: Strings }) {
+  const names = read(picked)
+  if (names.length === 0) return null
+  const all = read(targets)
+  const ready = (all ?? []).filter((a) => a.ready)
+  const chosen = ready.find((a) => a.terminalId === read(targetId)) ?? ready[0]
+  const note = read(insertNote)
+  const name = (a: (typeof ready)[number]) => [a.agent ? labelOf(snap, a.agent) : (a.kind ?? t.otherAgent), a.title].filter(Boolean).join(' — ')
+  return (
+    <Callout tone="neutral" title={fill(t.pickedTitle, { count: names.length })} icon="agent">
+      <Stack gap={ITEM_GAP}>
+        <Text size="sm">{names.join(', ')}</Text>
+        {names.length > MANY_PICKED ? (
+          <Text size="xs" tone="warning">
+            {t.pickedMany}
+          </Text>
+        ) : null}
+        {all === null ? null : chosen ? (
+          <Row gap={CONTROL_GAP} wrap align="center">
+            {ready.length > 1 ? (
+              <Select
+                label={t.targetLabel}
+                labelHidden
+                value={chosen.terminalId}
+                options={ready.map((a) => ({ value: a.terminalId, label: name(a) }))}
+                onChange={(value) => set(targetId, value)}
+              />
+            ) : null}
+            <Button size="sm" disabled={read(inserting)} onPress={() => insertPicked(chosen.terminalId)}>
+              {fill(t.insertInto, { agent: chosen.agent ? labelOf(snap, chosen.agent) : (chosen.kind ?? t.otherAgent) })}
+            </Button>
+          </Row>
+        ) : (
+          <Text size="sm" muted>
+            {(all ?? []).length > 0 ? t.targetsBusy : t.noTargets}
+          </Text>
+        )}
+        <Row gap={CONTROL_GAP}>
+          <Button size="xs" variant="ghost" onPress={() => loadTargets()}>
+            {t.recheckAgents}
+          </Button>
+          <Button size="xs" variant="ghost" onPress={() => setPicked([])}>
+            {t.clearPicked}
+          </Button>
+        </Row>
+        {note ? (
+          <Stack gap={ITEM_GAP}>
+            <Text size="xs" tone={note.ok ? 'success' : 'danger'}>
+              {note.ok ? t.inserted : fill(t.insertFailed, { why: note.text })}
+            </Text>
+            {note.ok ? (
+              <Text size="xs">
+                <Code>{note.text}</Code>
+              </Text>
+            ) : null}
+            {note.skipped.length > 0 ? (
+              <Text size="xs" tone="warning">
+                {fill(t.insertSkipped, { list: note.skipped.join(', ') })}
+              </Text>
+            ) : null}
+          </Stack>
+        ) : null}
+      </Stack>
+    </Callout>
+  )
+}
 
 export function filterSkills(snap: Snapshot): ViewSkill[] {
   const q = read(query).trim().toLowerCase()
@@ -38,7 +129,9 @@ export function filterSkills(snap: Snapshot): ViewSkill[] {
 
 export function Skills({ snap, t }: { snap: Snapshot; t: Strings }) {
   const rows = filterSkills(snap)
-  const current = read(selected)
+  const pick = read(picked)
+  const filtered = read(query) !== '' || read(scope) !== 'all' || read(agentFilter) !== 'any' || read(problemsOnly) || read(useFilter) !== 'any'
+  const shown = new Set(rows.map((s) => s.name))
   const detected = snap.agents.filter((a) => a.detected)
   const log = read(usage)
   const now = Date.now()
@@ -46,7 +139,7 @@ export function Skills({ snap, t }: { snap: Snapshot; t: Strings }) {
   const chosen = read(agentFilter)
   const one = chosen === 'any' ? undefined : (chosen as AgentId)
   return (
-    <Stack gap="sm">
+    <Stack gap={CONTROL_GAP}>
       <Input
         type="search"
         label={t.search}
@@ -55,7 +148,7 @@ export function Skills({ snap, t }: { snap: Snapshot; t: Strings }) {
         value={read(query)}
         onChange={(value) => set(query, value)}
       />
-      <Row gap="sm" wrap>
+      <Row gap={CONTROL_GAP} wrap>
         <Select
           label={t.scopeLabel}
           labelHidden
@@ -113,19 +206,28 @@ export function Skills({ snap, t }: { snap: Snapshot; t: Strings }) {
         })}
         sort={read(sort)}
         onSortChange={(value) => set(sort, value)}
-        selectionMode="single"
-        selected={current !== null && rows.some((s) => s.name === current) ? [current] : []}
-        onSelectionChange={({ keys }) => {
-          const key = keys[0]
-          if (key !== undefined) openSkill(key)
-        }}
+        selectionMode="multiple"
+        selected={pick.filter((name) => shown.has(name))}
+        // Picked skills the filters hide stay picked.
+        onSelectionChange={({ keys }) => setPicked([...pick.filter((name) => !shown.has(name)), ...keys])}
         onRowAction={({ key }) => openSkill(key)}
         emptyText={t.noMatch}
-        maxHeight="lg"
+        maxHeight={TABLE_HEIGHT}
       />
+      <Basket snap={snap} t={t} />
       <Text muted size="xs">
-        {fill(t.shown, { shown: rows.length, total: snap.skills.length })}
+        {t.pickHint}
       </Text>
+      <Row gap={CONTROL_GAP} align="center" justify="between">
+        <Text muted size="xs">
+          {fill(t.shown, { shown: rows.length, total: snap.skills.length })}
+        </Text>
+        {filtered ? (
+          <Button size="xs" variant="ghost" onPress={() => resetFilters()}>
+            {t.resetFilters}
+          </Button>
+        ) : null}
+      </Row>
       {counting && log ? (
         <Text muted size="xs">
           {fill(t.unusedShort, { date: dateOf(log.since), days: Math.max(0, Math.floor((now - log.since) / 86_400_000)) })}

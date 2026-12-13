@@ -13,6 +13,7 @@ function file(input: { id: string; file?: string }): FileContent {
 function host(extra: Record<string, unknown> = {}) {
   const hides: { key: string; hidden: boolean }[] = []
   const intends: { key: string; intended: boolean }[] = []
+  const inserts: { terminalId: string; names: string[] }[] = []
   const inventoryCalls: unknown[] = []
   const usageCalls: unknown[] = []
   const clears: unknown[] = []
@@ -27,6 +28,16 @@ function host(extra: Record<string, unknown> = {}) {
       'problem.hide': (input) => {
         hides.push(input)
         return { ok: true as const }
+      },
+      'agents.get': () => ({
+        agents: [
+          { terminalId: 't-codex', agent: 'codex' as const, kind: 'codex', title: 'fix the build', state: 'waiting' as const, ready: true },
+          { terminalId: 't-claude', agent: 'claude' as const, kind: 'claude', title: null, state: 'working' as const, ready: false }
+        ]
+      }),
+      'skills.insert': (input) => {
+        inserts.push({ terminalId: input.terminalId, names: input.names })
+        return { text: 'Use these skills for this task: jira (/home/u/.claude/skills/jira/SKILL.md). ', skipped: [] }
       },
       'problem.intend': (input) => {
         intends.push(input)
@@ -43,7 +54,7 @@ function host(extra: Record<string, unknown> = {}) {
       ...extra
     }
   })
-  return { h, hides, intends, inventoryCalls, usageCalls, clears }
+  return { h, hides, intends, inserts, inventoryCalls, usageCalls, clears }
 }
 
 test('overview: agents found, the one missing, problems first', async () => {
@@ -177,6 +188,38 @@ test('a broken link can be hidden but not marked intended', async () => {
   await view.unmount()
 })
 
+test('skills: picked rows go to a waiting agent, and the pick outlives a filter', async () => {
+  const { h, inserts } = host()
+  const view = await mount(panel, { host: h })
+  await view.select({ label: 'SkillDesk views' }, 'skills')
+  const table = { label: 'Skills', type: 'Table' }
+  const basket = () => view.findAll({ type: 'Callout' }).find((c) => String(c.props.title).startsWith('Picked for an agent'))
+  assert.equal(basket(), undefined)
+  await view.selectRows(table, ['jira', 'pdf'])
+  assert.equal(basket()?.props.title, 'Picked for an agent (2)')
+  // Hidden by the search, pdf stays picked.
+  await view.type({ label: 'Search skills' }, 'jira')
+  await view.selectRows(table, ['jira'])
+  assert.ok(view.find({ text: 'pdf, jira' }))
+  // Only Codex waits for a message.
+  await view.press({ text: 'Insert into Codex' })
+  assert.deepEqual(inserts, [{ terminalId: 't-codex', names: ['pdf', 'jira'] }])
+  assert.ok(view.find({ text: /^Typed into the agent's input, not sent/ }))
+  await view.press({ text: 'Clear' })
+  assert.equal(basket(), undefined)
+  await view.unmount()
+})
+
+test('skills: nothing to insert into while every agent is busy', async () => {
+  const busy = { agents: [{ terminalId: 't-claude', agent: 'claude' as const, kind: 'claude', title: null, state: 'working' as const, ready: false }] }
+  const view = await mount(panel, { host: host({ 'agents.get': () => busy }).h })
+  await view.select({ label: 'SkillDesk views' }, 'skills')
+  await view.selectRows({ label: 'Skills', type: 'Table' }, ['jira'])
+  assert.ok(view.find({ text: /^No agent here waits for a message/ }))
+  assert.equal(view.find({ text: /^Insert into/ }), null)
+  await view.unmount()
+})
+
 test('follows the focused workspace and rescans on worker news', async () => {
   const { h, inventoryCalls, usageCalls } = host()
   const view = await mount(panel, { host: h })
@@ -260,10 +303,10 @@ test('overview: a bar per agent for the skills in use, and the most loaded skill
   // Agents Orca heard from only; then the skills, scaled to the most loaded one.
   assert.deepEqual(bars.slice(0, 2).map((b) => String(b[0]).split(':')[0]), ['Claude Code', 'Codex'])
   assert.deepEqual(bars.slice(2), [
-    ['graphify: 15', 100],
-    ['jira: 1', 7],
-    ['keybindings-help: 1', 7],
-    ['pdf: 1', 7]
+    ['graphify: 15 · Cl 12 · Cx 3', 100],
+    ['jira: 1 · Cl 1', 7],
+    ['keybindings-help: 1 · Cl 1', 7],
+    ['pdf: 1 · Cx 1', 7]
   ])
   assert.ok(view.find({ text: '15 · Cl 12 · Cx 3' }))
   await view.press({ type: 'Link', text: 'graphify' })
@@ -303,8 +346,45 @@ test('the load history can be cleared', async () => {
   const { h, clears } = host()
   const view = await mount(panel, { host: h })
   await view.toggle({ label: 'Load history' })
+  // Nothing is forgotten on the first press, and Cancel steps back.
   await view.press({ text: 'Clear load history' })
+  assert.equal(clears.length, 0)
+  await view.press({ text: 'Cancel' })
+  await view.press({ text: 'Clear load history' })
+  await view.press({ text: 'Yes, forget 18 loads' })
   assert.equal(clears.length, 1)
   assert.deepEqual(view.refusals, [])
+  await view.unmount()
+})
+
+test('skill card: Back returns to the tab it was opened from, and the skill can be picked there', async () => {
+  const view = await mount(panel, { host: host().h })
+  const tabs = { label: 'SkillDesk views' }
+  await view.press({ type: 'ListItem', label: 'old-tool' })
+  await view.press({ text: '‹ Overview' })
+  assert.equal(view.valueOf(tabs), 'overview')
+  await view.select(tabs, 'skills')
+  await view.activateRow({ label: 'Skills', type: 'Table' }, 'jira')
+  await view.press({ text: 'Pick for an agent' })
+  assert.ok(view.find({ text: 'Picked for an agent' }))
+  // The Skills tab says how many are picked, and the table shows the row selected.
+  assert.ok(view.find({ type: 'Tab', label: 'Skills · 1' }))
+  await view.press({ text: '‹ Skills' })
+  assert.equal(view.valueOf(tabs), 'skills')
+  assert.deepEqual(view.find({ label: 'Skills', type: 'Table' })?.props.selected, ['jira'])
+  await view.unmount()
+})
+
+test('skills: filters reset in one press', async () => {
+  const view = await mount(panel, { host: host().h })
+  await view.select({ label: 'SkillDesk views' }, 'skills')
+  const table = { label: 'Skills', type: 'Table' }
+  assert.equal(view.find({ text: 'Reset filters' }), null)
+  await view.type({ label: 'Search skills' }, 'pdf')
+  await view.select({ label: 'Agent' }, 'codex')
+  assert.deepEqual(view.rowsOf(table), ['pdf'])
+  await view.press({ text: 'Reset filters' })
+  assert.equal(view.rowsOf(table).length, 9)
+  assert.equal(view.find({ text: 'Reset filters' }), null)
   await view.unmount()
 })

@@ -23,7 +23,9 @@ import { languageOf, shortHash, stripFrontmatter, tildify } from '../core/text.t
 import { fill, type Strings } from '../i18n.ts'
 import type { DetailAgent, DetailInstall, SkillDetail, UsageSummary, ViewProblem } from '../protocol.ts'
 import { ago, dateOf, day, labelOf, tone } from './format.ts'
-import { detail, detailLoading, fileView, hideProblem, intendProblem, loadFile, selected, usage } from './state.ts'
+import { CONTROL_GAP, FILE_HEIGHT, FILE_LIMIT_KB, ITEM_GAP, MAX_PATHS, SECTION_GAP, TREE_HEIGHT } from './metrics.ts'
+import { Section } from './parts.tsx'
+import { back, cameFrom, detail, detailLoading, fileView, hideProblem, intendProblem, loadFile, picked, selected, togglePicked, usage } from './state.ts'
 
 /** One line per agent that sees the skill or loaded it: how often, when last, and which copy it read. */
 function loadItems(d: SkillDetail, log: UsageSummary, t: Strings): KeyValueItem[] {
@@ -104,14 +106,12 @@ function installItems(d: SkillDetail, t: Strings): TreeItem[] {
   })
 }
 
-/** Every copy is in the tree below; a callout names the first few. */
-const MAX_PATHS = 4
 
 function ProblemCallout({ d, problem, t }: { d: SkillDetail; problem: ViewProblem; t: Strings }) {
   const [title, explain] = t.problem[problem.kind]
   return (
     <Callout tone={problem.hidden ? 'neutral' : tone(problem.severity)} title={title}>
-      <Stack gap="xs">
+      <Stack gap={ITEM_GAP}>
         <Text size="sm">{explain}</Text>
         {problem.agents.length > 0 ? (
           <Text size="sm" muted>
@@ -164,7 +164,7 @@ function FileBody({ d, t }: { d: SkillDetail; t: Strings }) {
   const base = inst?.kind === 'dir' ? (inst.realPath ?? inst.id) : (inst?.realPath ?? view.id).replace(/\/[^/]*$/, '')
   const path = inst?.kind === 'dir' ? `${base}/${name}` : (inst?.realPath ?? view.id)
   return (
-    <Stack gap="xs">
+    <Stack gap={ITEM_GAP}>
       <Heading level={3}>{name}</Heading>
       <Input label={t.pathLabel} labelHidden value={tildify(d.home, path)} />
       {view.loading ? <Skeleton shape="text" lines={6} label={name} /> : null}
@@ -180,14 +180,14 @@ function FileBody({ d, t }: { d: SkillDetail; t: Strings }) {
       ) : null}
       {view.content?.truncated ? (
         <Text muted size="xs">
-          {fill(t.truncated, { kb: 60, size: Math.ceil(view.content.size / 1024) })}
+          {fill(t.truncated, { kb: FILE_LIMIT_KB, size: Math.ceil(view.content.size / 1024) })}
         </Text>
       ) : null}
       {view.content?.text != null ? (
         languageOf(name) === 'markdown' ? (
           <Markdown content={name === 'SKILL.md' ? stripFrontmatter(view.content.text) : view.content.text} />
         ) : (
-          <CodeView code={view.content.text} language={languageOf(name)} label={name} maxHeight="lg" />
+          <CodeView code={view.content.text} language={languageOf(name)} label={name} maxHeight={FILE_HEIGHT} />
         )
       ) : null}
     </Stack>
@@ -216,9 +216,19 @@ export function SkillView({ t }: { t: Strings }) {
   const open = read(fileView)
   const log = read(usage)
   const loads = log ? loadItems(d, log, t) : []
+  const isPicked = read(picked).includes(d.name)
   return (
-    <Stack gap="md">
-      <Stack gap="xs">
+    <Stack gap={SECTION_GAP}>
+      <Stack gap={ITEM_GAP}>
+        {/* Back goes to the tab the skill was opened from; picking works here as in the table. */}
+        <Row gap={CONTROL_GAP} justify="between" wrap>
+          <Button size="xs" variant="ghost" onPress={() => back()}>
+            {read(cameFrom) === 'overview' ? t.backOverview : t.backSkills}
+          </Button>
+          <Button size="xs" variant={isPicked ? 'solid' : 'outline'} icon={isPicked ? 'check' : 'add'} onPress={() => togglePicked(d.name)}>
+            {isPicked ? t.pickedOne : t.pickOne}
+          </Button>
+        </Row>
         <Heading level={2}>{d.name}</Heading>
         {d.description ? (
           <Text muted size="sm">
@@ -232,30 +242,27 @@ export function SkillView({ t }: { t: Strings }) {
         </Row>
       </Stack>
       {d.problems.length > 0 ? (
-        <Stack gap="xs">
+        <Stack gap={ITEM_GAP}>
           {d.problems.map((p) => (
             <ProblemCallout key={p.key} d={d} problem={p} t={t} />
           ))}
         </Stack>
       ) : null}
       {loads.length > 0 ? (
-        <Stack gap="xs">
-          <Heading level={3}>{t.loadsSection}</Heading>
+        <Section title={t.loadsSection}>
           <KeyValue label={t.loadsList} items={loads} />
-        </Stack>
+        </Section>
       ) : null}
-      <Stack gap="xs">
-        <Heading level={3}>{t.agentsSection}</Heading>
-        <Tree label={t.agentsTree} items={agentItems(d, t)} defaultExpanded={issueAgents} maxHeight="md" />
-      </Stack>
-      <Stack gap="xs">
-        <Heading level={3}>{t.installsSection}</Heading>
+      <Section title={t.agentsSection}>
+        <Tree label={t.agentsTree} items={agentItems(d, t)} defaultExpanded={issueAgents} maxHeight={TREE_HEIGHT} />
+      </Section>
+      <Section title={t.installsSection}>
         <Tree
           label={t.installsTree}
           items={installItems(d, t)}
           selected={open ? `f|${open.id}|${open.content?.file ?? open.file ?? 'SKILL.md'}` : undefined}
           defaultExpanded={d.main ? [`i|${d.main}`] : []}
-          maxHeight="md"
+          maxHeight={TREE_HEIGHT}
           onSelect={({ key }) => {
             if (!key.startsWith('f|')) return
             const rest = key.slice(2)
@@ -263,7 +270,7 @@ export function SkillView({ t }: { t: Strings }) {
             if (inst) void loadFile(inst.id, rest.slice(inst.id.length + 1))
           }}
         />
-      </Stack>
+      </Section>
       <FileBody d={d} t={t} />
     </Stack>
   )

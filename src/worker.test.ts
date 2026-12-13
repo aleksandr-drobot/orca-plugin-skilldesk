@@ -19,7 +19,16 @@ async function setup(t: Tree) {
           { id: 'ws-remote', kind: 'worktree', name: 'server', path: '/srv/app', branch: 'main', hostId: 'ssh:box' }
         ],
         truncated: false
-      }
+      },
+      'agents.list': {
+        agents: [
+          { terminalId: 't-codex', title: 'fix the build', agent: 'codex', state: 'waiting', stateStartedAt: 1 },
+          { terminalId: 't-claude', title: null, agent: 'claude', state: 'working', stateStartedAt: 1 },
+          { terminalId: 't-other', title: null, agent: 'aider', state: 'done', stateStartedAt: 1 },
+          { terminalId: null, title: null, agent: 'pi', state: 'done', stateStartedAt: 1 }
+        ]
+      },
+      'terminal.sendText': { accepted: true }
     }
   })
   return { project, worker: await mountWorker(main, { host }) }
@@ -111,6 +120,37 @@ test('worker: a mark "intended" is stored apart from hides and shown in the next
     await worker.request('problem.intend', { key: problem.intentKey, intended: false })
     const cleared = await worker.request('inventory.get', {})
     assert.equal(cleared.problems.find((p) => p.intentKey === problem.intentKey)?.intended, false)
+  } finally {
+    await worker.deactivate()
+    await t.cleanup()
+  }
+})
+
+test('worker: picked skills are typed to a waiting agent, with the copies it loads and no Enter', async () => {
+  const t = await tempTree()
+  const { worker } = await setup(t)
+  try {
+    const { agents } = await worker.request('agents.get', {})
+    assert.deepEqual(
+      agents.map((a) => [a.terminalId, a.agent, a.ready]),
+      [
+        ['t-codex', 'codex', true],
+        ['t-claude', 'claude', false],
+        ['t-other', null, true]
+      ]
+    )
+    const sent = await worker.request('skills.insert', { terminalId: 't-codex', names: ['graphify', 'jira', 'nothing'] })
+    assert.deepEqual(sent.skipped, ['nothing'])
+    // Codex has its own graphify; the line is one line.
+    assert.match(sent.text, /^Use these skills for this task: graphify \(\S+\/\.codex\/skills\/graphify\/SKILL\.md\), jira \(\S+SKILL\.md\)\. $/)
+    const call = worker.host.calls.filter((c) => c.method === 'terminal.sendText').at(-1)
+    assert.deepEqual(call?.params, { terminalId: 't-codex', text: sent.text, enter: false })
+    // A working agent, an unknown terminal and no known skill are all refused, and nothing is typed.
+    const before = worker.host.calls.filter((c) => c.method === 'terminal.sendText').length
+    await assert.rejects(worker.request('skills.insert', { terminalId: 't-claude', names: ['jira'] }), /busy/)
+    await assert.rejects(worker.request('skills.insert', { terminalId: 't-gone', names: ['jira'] }), /no such agent/)
+    await assert.rejects(worker.request('skills.insert', { terminalId: 't-codex', names: ['nothing'] }), /none of these/)
+    assert.equal(worker.host.calls.filter((c) => c.method === 'terminal.sendText').length, before)
   } finally {
     await worker.deactivate()
     await t.cleanup()

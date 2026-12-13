@@ -1,13 +1,14 @@
 // SkillDesk's worker: builds the inventory for the focused workspace, keeps it while nothing
 // changes on disk, answers the panel, and logs the skills agents in Orca tabs load (from the
-// `agent.tool.after` hook). Read only: it writes nothing but its own storage (the problems the
-// person hid, the load log).
+// `agent.tool.after` hook). It changes no file: it writes its own storage (the problems the
+// person hid, the load log) and, when asked, types the picked skills into a waiting agent's input.
 import { existsSync, watch, type FSWatcher } from 'node:fs'
 import { homedir } from 'node:os'
 import { basename, dirname, isAbsolute, sep } from 'node:path'
 import type { OrcaWorkerApi } from 'orca/worker'
 import { readSkillFile } from './core/files.ts'
 import { capHidden } from './core/hide.ts'
+import { insertText } from './core/insert.ts'
 import { buildInventory } from './core/inventory.ts'
 import type { Env, Inventory } from './core/model.ts'
 import {
@@ -25,7 +26,7 @@ import {
   type UsageLog
 } from './core/usage.ts'
 import { buildDetail, buildSnapshot } from './core/view.ts'
-import type { FileContent, ViewWorkspace, WorkspaceInput } from './protocol.ts'
+import type { FileContent, Target, ViewWorkspace, WorkspaceInput } from './protocol.ts'
 
 /** Where the agents' environment comes from; tests point it at a fixture home. */
 export const runtime = {
@@ -310,6 +311,44 @@ export default function activate(orca: OrcaWorkerApi): void {
       const code = (error as { code?: string }).code
       fail(code === 'invalid_params' ? code : 'action_failed', errorText(error))
     }
+  })
+
+  async function targets(workspaceId: string | null | undefined): Promise<Target[]> {
+    const { agents } = await orca.host.call('agents.list', workspaceId ? { workspaceId } : undefined)
+    return agents
+      .filter((a) => a.terminalId !== null)
+      .map((a) => ({
+        terminalId: a.terminalId as string,
+        agent: a.agent !== null && isAgent(a.agent) ? a.agent : null,
+        kind: a.agent,
+        title: a.title,
+        state: a.state,
+        // `blocked` may be a permission prompt: text typed there would answer it.
+        ready: a.state === 'waiting' || a.state === 'done'
+      }))
+  }
+
+  orca.panels.handle('agents.get', async (input) => {
+    try {
+      return { agents: await targets(input?.workspaceId) }
+    } catch (error) {
+      orca.log(`agents: ${errorText(error)}`)
+      return { agents: [] }
+    }
+  })
+
+  orca.panels.handle('skills.insert', async (input) => {
+    if (!Array.isArray(input.names) || input.names.length === 0) fail('invalid_params', 'no skills picked')
+    // Asked again now: the agent may have started working since the panel listed it.
+    const target = (await targets(input.workspaceId)).find((a) => a.terminalId === input.terminalId)
+    if (!target) fail('invalid_params', 'no such agent in this workspace')
+    if (!target.ready) fail('action_failed', 'the agent is busy')
+    const { inventory } = await current(input)
+    const { text, skipped } = insertText(inventory, target.agent, input.names)
+    if (text === '') fail('invalid_params', 'none of these skills can be named')
+    const { accepted } = await orca.host.call('terminal.sendText', { terminalId: target.terminalId, text, enter: false })
+    if (!accepted) fail('action_failed', 'Orca did not accept the text')
+    return { text, skipped }
   })
 
   orca.panels.handle('problem.hide', async ({ key, hidden: hide }) => {

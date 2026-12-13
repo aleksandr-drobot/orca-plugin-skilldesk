@@ -1,10 +1,10 @@
-// SkillDesk panel: which skills each coding agent loads, and what is wrong with them. Read only.
+// SkillDesk panel: which skills each coding agent loads, and what is wrong with them. It changes no file.
 import { Button, Callout, env, IconButton, on, plugin, read, Row, set, Skeleton, Stack, Tab, Tabs, Text, type PanelContext } from 'orca'
 import { fill, strings } from './i18n.ts'
 import { Overview } from './ui/overview.tsx'
 import { SkillView } from './ui/skill.tsx'
 import { Skills } from './ui/skills.tsx'
-import { load, loadError, loading, loadUsage, selected, snapshot, tab, usage, workspaceId, type Tab as TabId } from './ui/state.ts'
+import { load, loadError, loading, loadUsage, picked, selected, snapshot, tab, usage, workspaceId, type Tab as TabId } from './ui/state.ts'
 
 export function setup(ctx: PanelContext): void {
   // Orca sends the current workspace to each new subscriber, then every change.
@@ -54,7 +54,7 @@ export default function Panel() {
           <Tab value="overview" label={t.tabOverview}>
             <Overview snap={snap} t={t} />
           </Tab>
-          <Tab value="skills" label={t.tabSkills}>
+          <Tab value="skills" label={read(picked).length > 0 ? `${t.tabSkills} · ${read(picked).length}` : t.tabSkills}>
             <Skills snap={snap} t={t} />
           </Tab>
           <Tab value="skill" label={t.tabSkill} disabled={read(selected) === null}>

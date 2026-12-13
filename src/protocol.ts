@@ -24,6 +24,19 @@ export type ViewProblem = {
   intended: boolean
 }
 
+/** An agent open in the workspace that skills can be typed to. */
+export type Target = {
+  terminalId: string
+  /** The agent SkillDesk knows it as, or null for another kind. */
+  agent: AgentId | null
+  /** What Orca calls it: the agent kind as Orca names it, and the tab's title. */
+  kind: string | null
+  title: string | null
+  state: 'working' | 'blocked' | 'waiting' | 'done'
+  /** Waiting for a message, so typed text lands in its input and nowhere else. */
+  ready: boolean
+}
+
 export type ViewRoot = { path: string; exists: boolean; scope: 'global' | 'project'; untrusted: boolean }
 
 export type ViewAgent = {
@@ -132,6 +145,16 @@ declare module 'orca' {
     'problem.hide': { input: { key: string; hidden: boolean }; output: { ok: true } }
     /** Marks a problem intended (by its `intentKey`) so updates of the copies keep it hidden, or takes the mark back. */
     'problem.intend': { input: { key: string; intended: boolean }; output: { ok: true } }
+    /** The agents open in the workspace, and which of them wait for a message. */
+    'agents.get': { input: { workspaceId?: string | null } | undefined; output: { agents: Target[] } }
+    /**
+     * Types one line naming the skills (each with the file that agent loads) into the agent's input,
+     * without Enter. Refused unless the agent waits for a message.
+     */
+    'skills.insert': {
+      input: { workspaceId?: string | null; terminalId: string; names: string[] }
+      output: { text: string; skipped: string[] }
+    }
     /** Skills agents in Orca tabs loaded, per skill and agent, and the latest loads. */
     'usage.get': { input: Record<string, never> | undefined; output: UsageSummary }
     /** Forgets every recorded load and starts counting again now. */

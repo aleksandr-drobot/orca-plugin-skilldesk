@@ -1,11 +1,11 @@
 // Skills: every skill name with the agents that load it, filtered and searched.
-import { Button, Callout, Code, Input, read, Row, Select, set, Stack, Switch, Table, Text } from 'orca'
+import { Button, Callout, Input, read, Row, Select, set, Stack, Switch, Table, Text } from 'orca'
 import { fill, type Strings } from '../i18n.ts'
 import type { Snapshot, ViewSkill } from '../protocol.ts'
 import type { AgentId } from '../core/model.ts'
-import { agentsText, dateOf, lastLoad, loadCount, nameText, RECENT_MS, usedRecently } from './format.ts'
-import { labelOf } from './format.ts'
-import { CONTROL_GAP, ITEM_GAP, MANY_PICKED, TABLE_HEIGHT } from './metrics.ts'
+import { agentsText, dateOf, labelOf, lastLoad, loadCount, nameText, RECENT_MS, usedRecently } from './format.ts'
+import { CONTROL_GAP, ITEM_GAP, MANY_PICKED, PANEL_GAP, SKILL_COLUMNS, TABLE_HEIGHT } from './metrics.ts'
+import { Actions, CodeLine, Hint, Note } from './parts.tsx'
 import {
   agentFilter,
   inserting,
@@ -28,7 +28,6 @@ import {
   type UseFilter
 } from './state.ts'
 
-
 /** The picked skills and the button that types them into a waiting agent's input. */
 function Basket({ snap, t }: { snap: Snapshot; t: Strings }) {
   const names = read(picked)
@@ -43,12 +42,10 @@ function Basket({ snap, t }: { snap: Snapshot; t: Strings }) {
       <Stack gap={ITEM_GAP}>
         <Text size="sm">{names.join(', ')}</Text>
         {names.length > MANY_PICKED ? (
-          <Text size="xs" tone="warning">
-            {t.pickedMany}
-          </Text>
+          <Note tone="warning">{t.pickedMany}</Note>
         ) : null}
         {all === null ? null : chosen ? (
-          <Row gap={CONTROL_GAP} wrap align="center">
+          <Actions>
             {ready.length > 1 ? (
               <Select
                 label={t.targetLabel}
@@ -61,35 +58,23 @@ function Basket({ snap, t }: { snap: Snapshot; t: Strings }) {
             <Button size="sm" disabled={read(inserting)} onPress={() => insertPicked(chosen.terminalId)}>
               {fill(t.insertInto, { agent: chosen.agent ? labelOf(snap, chosen.agent) : (chosen.kind ?? t.otherAgent) })}
             </Button>
-          </Row>
+          </Actions>
         ) : (
-          <Text size="sm" muted>
-            {(all ?? []).length > 0 ? t.targetsBusy : t.noTargets}
-          </Text>
+          <Hint>{(all ?? []).length > 0 ? t.targetsBusy : t.noTargets}</Hint>
         )}
-        <Row gap={CONTROL_GAP}>
+        <Actions>
           <Button size="xs" variant="ghost" onPress={() => loadTargets()}>
             {t.recheckAgents}
           </Button>
           <Button size="xs" variant="ghost" onPress={() => setPicked([])}>
             {t.clearPicked}
           </Button>
-        </Row>
+        </Actions>
         {note ? (
           <Stack gap={ITEM_GAP}>
-            <Text size="xs" tone={note.ok ? 'success' : 'danger'}>
-              {note.ok ? t.inserted : fill(t.insertFailed, { why: note.text })}
-            </Text>
-            {note.ok ? (
-              <Text size="xs">
-                <Code>{note.text}</Code>
-              </Text>
-            ) : null}
-            {note.skipped.length > 0 ? (
-              <Text size="xs" tone="warning">
-                {fill(t.insertSkipped, { list: note.skipped.join(', ') })}
-              </Text>
-            ) : null}
+            <Note tone={note.ok ? 'success' : 'danger'}>{note.ok ? t.inserted : fill(t.insertFailed, { why: note.text })}</Note>
+            {note.ok ? <CodeLine>{note.text}</CodeLine> : null}
+            {note.skipped.length > 0 ? <Note tone="warning">{fill(t.insertSkipped, { list: note.skipped.join(', ') })}</Note> : null}
           </Stack>
         ) : null}
       </Stack>
@@ -139,7 +124,7 @@ export function Skills({ snap, t }: { snap: Snapshot; t: Strings }) {
   const chosen = read(agentFilter)
   const one = chosen === 'any' ? undefined : (chosen as AgentId)
   return (
-    <Stack gap={CONTROL_GAP}>
+    <Stack gap={PANEL_GAP}>
       <Input
         type="search"
         label={t.search}
@@ -180,15 +165,24 @@ export function Skills({ snap, t }: { snap: Snapshot; t: Strings }) {
         />
       </Row>
       <Switch label={t.problemsOnly} checked={read(problemsOnly)} onChange={(value) => set(problemsOnly, value)} />
+      {/* What the filters left, and the way back, sit with the filters. */}
+      <Row gap={CONTROL_GAP} align="center" justify="between">
+        <Note>{fill(t.shown, { shown: rows.length, total: snap.skills.length })}</Note>
+        {filtered ? (
+          <Button size="xs" variant="ghost" onPress={() => resetFilters()}>
+            {t.resetFilters}
+          </Button>
+        ) : null}
+      </Row>
       <Table
         label={t.skillsTable}
         columns={[
-          { key: 'name', label: t.skillCol, minWidth: 'sm', sortable: true },
-          { key: 'agents', label: t.agentsCol },
+          { key: 'name', label: t.skillCol, sortable: true, ...SKILL_COLUMNS.name },
+          { key: 'agents', label: t.agentsCol, ...SKILL_COLUMNS.agents },
           ...(log
             ? [
-                { key: 'loads', label: t.loadsCol, align: 'end' as const, width: 'xs' as const, sortable: true },
-                { key: 'last', label: t.lastCol, width: 'xs' as const, sortable: true, hideBelow: 'sm' as const }
+                { key: 'loads', label: t.loadsCol, sortable: true, ...SKILL_COLUMNS.loads },
+                { key: 'last', label: t.lastCol, sortable: true, ...SKILL_COLUMNS.last }
               ]
             : [])
         ]}
@@ -215,23 +209,9 @@ export function Skills({ snap, t }: { snap: Snapshot; t: Strings }) {
         maxHeight={TABLE_HEIGHT}
       />
       <Basket snap={snap} t={t} />
-      <Text muted size="xs">
-        {t.pickHint}
-      </Text>
-      <Row gap={CONTROL_GAP} align="center" justify="between">
-        <Text muted size="xs">
-          {fill(t.shown, { shown: rows.length, total: snap.skills.length })}
-        </Text>
-        {filtered ? (
-          <Button size="xs" variant="ghost" onPress={() => resetFilters()}>
-            {t.resetFilters}
-          </Button>
-        ) : null}
-      </Row>
+      <Note>{t.pickHint}</Note>
       {counting && log ? (
-        <Text muted size="xs">
-          {fill(t.unusedShort, { date: dateOf(log.since), days: Math.max(0, Math.floor((now - log.since) / 86_400_000)) })}
-        </Text>
+        <Note>{fill(t.unusedShort, { date: dateOf(log.since), days: Math.max(0, Math.floor((now - log.since) / 86_400_000)) })}</Note>
       ) : null}
     </Stack>
   )

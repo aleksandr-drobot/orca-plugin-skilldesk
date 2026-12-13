@@ -3,7 +3,6 @@ import {
   Badge,
   Button,
   Callout,
-  Code,
   CodeView,
   EmptyState,
   Heading,
@@ -23,8 +22,8 @@ import { languageOf, shortHash, stripFrontmatter, tildify } from '../core/text.t
 import { fill, type Strings } from '../i18n.ts'
 import type { DetailAgent, DetailInstall, SkillDetail, UsageSummary, ViewProblem } from '../protocol.ts'
 import { ago, dateOf, day, labelOf, tone } from './format.ts'
-import { CONTROL_GAP, FILE_HEIGHT, FILE_LIMIT_KB, ITEM_GAP, MAX_PATHS, SECTION_GAP, TREE_HEIGHT } from './metrics.ts'
-import { Section } from './parts.tsx'
+import { CONTROL_GAP, FILE_HEIGHT, FILE_LIMIT_KB, ITEM_GAP, MAX_PATHS, SECTION_GAP, SKELETON_LINES, TREE_HEIGHT } from './metrics.ts'
+import { Actions, CodeLine, Hint, Note, Section } from './parts.tsx'
 import { back, cameFrom, detail, detailLoading, fileView, hideProblem, intendProblem, loadFile, picked, selected, togglePicked, usage } from './state.ts'
 
 /** One line per agent that sees the skill or loaded it: how often, when last, and which copy it read. */
@@ -106,7 +105,6 @@ function installItems(d: SkillDetail, t: Strings): TreeItem[] {
   })
 }
 
-
 function ProblemCallout({ d, problem, t }: { d: SkillDetail; problem: ViewProblem; t: Strings }) {
   const [title, explain] = t.problem[problem.kind]
   return (
@@ -114,26 +112,18 @@ function ProblemCallout({ d, problem, t }: { d: SkillDetail; problem: ViewProble
       <Stack gap={ITEM_GAP}>
         <Text size="sm">{explain}</Text>
         {problem.agents.length > 0 ? (
-          <Text size="sm" muted>
-            {problem.agents.map((id) => labelOf(d, id)).join(', ')}
-          </Text>
+          <Hint>{problem.agents.map((id) => labelOf(d, id)).join(', ')}</Hint>
         ) : null}
         {problem.paths.slice(0, MAX_PATHS).map((path) => (
-          <Text key={path} size="xs">
-            <Code>{tildify(d.home, path)}</Code>
-          </Text>
+          <CodeLine key={path}>{tildify(d.home, path)}</CodeLine>
         ))}
         {problem.paths.length > MAX_PATHS ? (
-          <Text size="xs" muted>
-            {fill(t.morePaths, { count: problem.paths.length - MAX_PATHS })}
-          </Text>
+          <Note>{fill(t.morePaths, { count: problem.paths.length - MAX_PATHS })}</Note>
         ) : null}
         {problem.intended ? (
-          <Text size="xs" muted>
-            {t.intendedNote}
-          </Text>
+          <Note>{t.intendedNote}</Note>
         ) : null}
-        <Row>
+        <Actions>
           {problem.intended ? (
             <Button size="xs" variant="ghost" onPress={() => intendProblem(problem.intentKey, false)}>
               {t.unintend}
@@ -150,7 +140,7 @@ function ProblemCallout({ d, problem, t }: { d: SkillDetail; problem: ViewProble
               {t.intend}
             </Button>
           )}
-        </Row>
+        </Actions>
       </Stack>
     </Callout>
   )
@@ -167,21 +157,17 @@ function FileBody({ d, t }: { d: SkillDetail; t: Strings }) {
     <Stack gap={ITEM_GAP}>
       <Heading level={3}>{name}</Heading>
       <Input label={t.pathLabel} labelHidden value={tildify(d.home, path)} />
-      {view.loading ? <Skeleton shape="text" lines={6} label={name} /> : null}
+      {view.loading ? <Skeleton shape="text" lines={SKELETON_LINES.file} label={name} /> : null}
       {view.error ? (
         <Callout tone="danger" title={name}>
           {view.error}
         </Callout>
       ) : null}
       {view.content?.binary ? (
-        <Text muted size="sm">
-          {t.noFileText}
-        </Text>
+        <Hint>{t.noFileText}</Hint>
       ) : null}
       {view.content?.truncated ? (
-        <Text muted size="xs">
-          {fill(t.truncated, { kb: FILE_LIMIT_KB, size: Math.ceil(view.content.size / 1024) })}
-        </Text>
+        <Note>{fill(t.truncated, { kb: FILE_LIMIT_KB, size: Math.ceil(view.content.size / 1024) })}</Note>
       ) : null}
       {view.content?.text != null ? (
         languageOf(name) === 'markdown' ? (
@@ -200,7 +186,7 @@ export function SkillView({ t }: { t: Strings }) {
   if (name === null) return <EmptyState title={t.noSelection} description={t.noSelectionBody} icon="search" />
   if (d === null) {
     return read(detailLoading) ? (
-      <Skeleton shape="text" lines={8} label={name} />
+      <Skeleton shape="text" lines={SKELETON_LINES.skill} label={name} />
     ) : (
       <Callout tone="neutral" title={name}>
         {t.skillGone}
@@ -231,11 +217,9 @@ export function SkillView({ t }: { t: Strings }) {
         </Row>
         <Heading level={2}>{d.name}</Heading>
         {d.description ? (
-          <Text muted size="sm">
-            {d.description}
-          </Text>
+          <Hint>{d.description}</Hint>
         ) : null}
-        <Row gap="xs" wrap>
+        <Row gap={ITEM_GAP} wrap>
           <Badge>{t.scopeBadge[scopeKey]}</Badge>
           <Badge>{d.installs.length === 1 ? t.installsOne : fill(t.installsCount, { count: d.installs.length })}</Badge>
           {versions > 1 ? <Badge tone="warning">{fill(t.versions, { count: versions })}</Badge> : null}

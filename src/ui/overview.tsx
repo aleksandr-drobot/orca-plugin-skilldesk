@@ -1,11 +1,11 @@
 // Overview: the agents found, the problems, and what the codes mean.
-import { Button, Callout, Collapsible, Heading, KeyValue, List, ListItem, read, RelativeTime, Row, set, Stack, Table, Text } from 'orca'
+import { Button, Callout, Collapsible, KeyValue, List, ListItem, read, RelativeTime, set, Stack, Table, Text } from 'orca'
 import type { AgentId, ProblemKind } from '../core/model.ts'
 import { CODES, fill, type Strings } from '../i18n.ts'
 import type { Snapshot, UsageSummary, ViewProblem } from '../protocol.ts'
 import { ago, dateOf, icon, labelOf, RECENT_MS, shortPath, tone, topLoaded } from './format.ts'
-import { CONTROL_GAP, ITEM_GAP, RECENT_SHOWN, SECTION_GAP, TOP_SHOWN } from './metrics.ts'
-import { Bar, Section } from './parts.tsx'
+import { AGENT_COLUMNS, GROUP_GAP, ITEM_GAP, RECENT_SHOWN, SECTION_GAP, TITLE_GAP, TOP_SHOWN } from './metrics.ts'
+import { Actions, Bar, Hint, Note, Section } from './parts.tsx'
 import { clearUsage, confirmClear, openSkill, showAgent, usage } from './state.ts'
 
 /**
@@ -59,9 +59,7 @@ function Loads({ snap, log, known, t }: { snap: Snapshot; log: UsageSummary; kno
   return (
     <Section title={t.loadsTitle}>
       {recent.length === 0 ? (
-        <Text muted size="sm">
-          {t.noLoads}
-        </Text>
+        <Hint>{t.noLoads}</Hint>
       ) : (
         <List label={t.recentLoads}>
           {recent.map((e) => (
@@ -75,28 +73,26 @@ function Loads({ snap, log, known, t }: { snap: Snapshot; log: UsageSummary; kno
           ))}
         </List>
       )}
-      <Text muted size="xs">
-        {[fill(t.loadsNote, { date: dateOf(log.since) }), silent.length > 0 ? fill(t.noDataFrom, { list: silent.join(', ') }) : ''].filter(Boolean).join(' ')}
-      </Text>
+      <Note>{[fill(t.loadsNote, { date: dateOf(log.since) }), silent.length > 0 ? fill(t.noDataFrom, { list: silent.join(', ') }) : ''].filter(Boolean).join(' ')}</Note>
       <Collapsible title={t.historyTitle}>
         <Stack gap={ITEM_GAP}>
           <Text size="sm">{fill(t.historyBody, { count: log.loads })}</Text>
           {/* Clearing cannot be undone, so it takes a second press. */}
           {sure ? (
-            <Row gap={CONTROL_GAP} wrap>
+            <Actions>
               <Button size="sm" tone="danger" onPress={() => clearUsage()}>
                 {fill(t.clearSure, { count: log.loads })}
               </Button>
               <Button size="sm" variant="ghost" onPress={() => set(confirmClear, false)}>
                 {t.cancel}
               </Button>
-            </Row>
+            </Actions>
           ) : (
-            <Row>
+            <Actions>
               <Button size="sm" variant="outline" disabled={log.loads === 0} onPress={() => set(confirmClear, true)}>
                 {t.clearHistory}
               </Button>
-            </Row>
+            </Actions>
           )}
         </Stack>
       </Collapsible>
@@ -126,7 +122,7 @@ function ProblemItem({ snap, problem, t, withKind = false }: { snap: Snapshot; p
 function InfoGroups({ snap, problems, t }: { snap: Snapshot; problems: ViewProblem[]; t: Strings }) {
   return (
     <Collapsible title={fill(t.infoTitle, { count: problems.length })}>
-      <Stack gap="xs">
+      <Stack gap={ITEM_GAP}>
         {byKind(problems).map(([kind, list]) => {
           const perAgent = new Map<string, number>()
           for (const p of list) for (const a of p.agents) perAgent.set(a, (perAgent.get(a) ?? 0) + 1)
@@ -155,9 +151,9 @@ function byKind(problems: ViewProblem[]): [ProblemKind, ViewProblem[]][] {
 /** Errors and warnings, one titled list per kind, worst kinds first (the worker sorts them). */
 function ProblemGroups({ snap, problems, t }: { snap: Snapshot; problems: ViewProblem[]; t: Strings }) {
   return (
-    <Stack gap="sm">
+    <Stack gap={GROUP_GAP}>
       {byKind(problems).map(([kind, list]) => (
-        <Stack key={kind} gap="none">
+        <Stack key={kind} gap={TITLE_GAP}>
           <Text size="sm" weight="semibold" tone={tone(list[0]?.severity ?? 'warning')}>
             {`${t.problem[kind][0]} · ${list.length}`}
           </Text>
@@ -198,10 +194,10 @@ export function Overview({ snap, t }: { snap: Snapshot; t: Strings }) {
           <Table
             label={t.agentsTitle}
             columns={[
-              { key: 'agent', label: t.agentCol, minWidth: 'sm' },
-              { key: 'skills', label: t.skillsCol, align: 'end', width: 'xs' },
-              ...(log ? [{ key: 'used', label: t.usedCol, align: 'end' as const, width: 'sm' as const }] : []),
-              { key: 'check', label: t.checkCol, width: 'sm', hideBelow: 'sm' }
+              { key: 'agent', label: t.agentCol, ...AGENT_COLUMNS.agent },
+              { key: 'skills', label: t.skillsCol, ...AGENT_COLUMNS.skills },
+              ...(log ? [{ key: 'used', label: t.usedCol, ...AGENT_COLUMNS.used }] : []),
+              { key: 'check', label: t.checkCol, ...AGENT_COLUMNS.check }
             ]}
             rows={detected.map((a) => ({
               key: a.id,
@@ -216,14 +212,10 @@ export function Overview({ snap, t }: { snap: Snapshot; t: Strings }) {
           />
         )}
         {log && detected.length > 0 ? (
-          <Text muted size="xs">
-            {[t.usedNote, log.since > now - RECENT_MS ? fill(t.usedSince, { date: dateOf(log.since) }) : ''].filter(Boolean).join(' ')}
-          </Text>
+          <Note>{[t.usedNote, log.since > now - RECENT_MS ? fill(t.usedSince, { date: dateOf(log.since) }) : ''].filter(Boolean).join(' ')}</Note>
         ) : null}
         {absent.length > 0 ? (
-          <Text muted size="sm">
-            {fill(t.notInstalled, { list: absent.map((a) => a.label).join(', ') })}
-          </Text>
+          <Hint>{fill(t.notInstalled, { list: absent.map((a) => a.label).join(', ') })}</Hint>
         ) : null}
       </Section>
       <Section title={t.problemsTitle}>
@@ -249,14 +241,12 @@ export function Overview({ snap, t }: { snap: Snapshot; t: Strings }) {
       {log ? <Top log={log} known={known} t={t} /> : null}
       {log ? <Loads snap={snap} log={log} known={known} t={t} /> : null}
       <Collapsible title={t.legendTitle}>
-        <Stack gap="xs">
+        <Stack gap={ITEM_GAP}>
           <Text size="sm">{t.legend}</Text>
           <KeyValue items={snap.agents.map((a) => ({ label: CODES[a.id], value: a.label }))} />
         </Stack>
       </Collapsible>
-      <Text muted size="xs">
-        {fill(t.scanned, { count: snap.skills.length, ms: snap.ms })} · <RelativeTime at={Date.parse(snap.generatedAt)} muted />
-      </Text>
+      <Note>{fill(t.scanned, { count: snap.skills.length, ms: snap.ms })} · <RelativeTime at={Date.parse(snap.generatedAt)} muted /></Note>
     </Stack>
   )
 }

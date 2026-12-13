@@ -4,6 +4,8 @@ import { fill, strings } from './i18n.ts'
 import { Overview } from './ui/overview.tsx'
 import { SkillView } from './ui/skill.tsx'
 import { Skills } from './ui/skills.tsx'
+import { CONTROL_GAP, ITEM_GAP, PANEL_GAP, SKELETON_LINES } from './ui/metrics.ts'
+import { Actions } from './ui/parts.tsx'
 import { load, loadError, loading, loadUsage, picked, selected, snapshot, tab, usage, workspaceId, type Tab as TabId } from './ui/state.ts'
 
 export function setup(ctx: PanelContext): void {
@@ -28,8 +30,8 @@ export default function Panel() {
   const ws = snap?.workspace
   const scopeText = ws?.name && ws.path ? fill(t.scopeWithProject, { name: ws.name }) : t.scopeGlobalOnly
   return (
-    <Stack gap="sm">
-      <Row justify="between" align="center">
+    <Stack gap={PANEL_GAP}>
+      <Row justify="between" align="center" gap={CONTROL_GAP}>
         <Text muted size="sm" truncate>
           {scopeText}
         </Text>
@@ -37,18 +39,18 @@ export default function Panel() {
       </Row>
       {error && snap === null ? (
         <Callout tone="danger" title={t.loadFailed}>
-          <Stack gap="xs">
+          <Stack gap={ITEM_GAP}>
             <Text size="sm">{error}</Text>
-            <Row>
+            <Actions>
               <Button size="sm" onPress={() => load(true)}>
                 {t.retry}
               </Button>
-            </Row>
+            </Actions>
           </Stack>
         </Callout>
       ) : null}
       {snap === null ? (
-        error ? null : <Skeleton shape="text" lines={10} label={t.loading} />
+        error ? null : <Skeleton shape="text" lines={SKELETON_LINES.panel} label={t.loading} />
       ) : (
         <Tabs label={t.tabsLabel} value={read(tab)} onChange={(value) => set(tab, value as TabId)}>
           <Tab value="overview" label={t.tabOverview}>

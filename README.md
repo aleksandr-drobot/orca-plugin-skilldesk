@@ -25,8 +25,9 @@ Status: v0.2.0, a read-only sidebar panel in Orca that also tracks which skills 
   `agent.tool.after` hook, the way that agent loads: Claude Code, OpenCode and Gemini CLI call a tool
   with the skill's name, Codex and Pi read its `SKILL.md`. A read is tied to the copy it read and
   marked when it is not the copy SkillDesk expected. Overview shows how many skills each agent used
-  in the last 30 days and the latest loads; Skills marks an agent's recent loads with `•` and filters
-  by them. It keeps the skill, agent, project folder, time and copy, never the conversation, and the
+  in the last 30 days (a number and a bar of its share), the most loaded skills and the latest loads;
+  Skills marks an agent's recent loads with `•`, filters by them and sorts by the number of loads or
+  the last load. It keeps the skill, agent, project folder, time and copy, never the conversation, and the
   history can be cleared.
 
 It follows the focused workspace and rescans when a skill folder changes; ⟳ forces a rescan. For a

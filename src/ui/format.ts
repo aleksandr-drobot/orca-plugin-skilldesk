@@ -16,6 +16,30 @@ export function lastLoad(usage: UsageSummary | null, skill: string, agent?: Agen
   return all.length > 0 ? Math.max(...all) : null
 }
 
+/** How many times `agent` (or every agent together) loaded the skill since counting began. */
+export function loadCount(usage: UsageSummary | null, skill: string, agent?: AgentId): number {
+  const stats = usage?.stats[skill]
+  if (!stats) return 0
+  if (agent) return stats[agent]?.n ?? 0
+  return Object.values(stats).reduce((sum, s) => sum + (s?.n ?? 0), 0)
+}
+
+/** Skills by total loads, most first, each with its loads per agent (`Cl 12 · Cx 3`). */
+export function topLoaded(usage: UsageSummary, max: number): { skill: string; n: number; by: string }[] {
+  return Object.entries(usage.stats)
+    .map(([skill, stats]) => ({
+      skill,
+      n: loadCount(usage, skill),
+      by: (Object.keys(CODES) as AgentId[])
+        .filter((id) => (stats[id]?.n ?? 0) > 0)
+        .map((id) => `${CODES[id]} ${stats[id]?.n}`)
+        .join(' · ')
+    }))
+    .filter((e) => e.n > 0)
+    .sort((a, b) => b.n - a.n || a.skill.localeCompare(b.skill))
+    .slice(0, max)
+}
+
 export function usedRecently(usage: UsageSummary | null, skill: string, now: number, agent?: AgentId): boolean {
   return (lastLoad(usage, skill, agent) ?? 0) >= now - RECENT_MS
 }

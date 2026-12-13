@@ -2,7 +2,8 @@
 import { Input, read, Row, Select, set, Stack, Switch, Table, Text } from 'orca'
 import { fill, type Strings } from '../i18n.ts'
 import type { Snapshot, ViewSkill } from '../protocol.ts'
-import { agentsText, dateOf, nameText, RECENT_MS, usedRecently } from './format.ts'
+import type { AgentId } from '../core/model.ts'
+import { agentsText, dateOf, lastLoad, loadCount, nameText, RECENT_MS, usedRecently } from './format.ts'
 import { agentFilter, openSkill, problemsOnly, query, scope, selected, sort, usage, useFilter, type ScopeFilter, type UseFilter } from './state.ts'
 
 export function filterSkills(snap: Snapshot): ViewSkill[] {
@@ -28,7 +29,11 @@ export function filterSkills(snap: Snapshot): ViewSkill[] {
     return true
   })
   const dir = order.direction === 'asc' ? 1 : -1
-  return [...list].sort((a, b) => dir * a.name.localeCompare(b.name))
+  const one = agent === 'any' ? undefined : (agent as AgentId)
+  // Loads and the last load are of the chosen agent when one is chosen; equal rows go by name.
+  const value = (s: ViewSkill): number =>
+    order.column === 'loads' ? loadCount(log, s.name, one) : order.column === 'last' ? (lastLoad(log, s.name, one) ?? 0) : 0
+  return [...list].sort((a, b) => dir * (value(a) - value(b)) || (order.column === 'name' ? dir : 1) * a.name.localeCompare(b.name))
 }
 
 export function Skills({ snap, t }: { snap: Snapshot; t: Strings }) {
@@ -38,6 +43,8 @@ export function Skills({ snap, t }: { snap: Snapshot; t: Strings }) {
   const log = read(usage)
   const now = Date.now()
   const counting = log !== null && read(useFilter) === 'unused' && log.since > now - RECENT_MS
+  const chosen = read(agentFilter)
+  const one = chosen === 'any' ? undefined : (chosen as AgentId)
   return (
     <Stack gap="sm">
       <Input
@@ -84,9 +91,26 @@ export function Skills({ snap, t }: { snap: Snapshot; t: Strings }) {
         label={t.skillsTable}
         columns={[
           { key: 'name', label: t.skillCol, minWidth: 'sm', sortable: true },
-          { key: 'agents', label: t.agentsCol }
+          { key: 'agents', label: t.agentsCol },
+          ...(log
+            ? [
+                { key: 'loads', label: t.loadsCol, align: 'end' as const, width: 'xs' as const, sortable: true },
+                { key: 'last', label: t.lastCol, width: 'xs' as const, sortable: true, hideBelow: 'sm' as const }
+              ]
+            : [])
         ]}
-        rows={rows.map((s) => ({ key: s.name, cells: { name: nameText(s), agents: agentsText(snap, s, log, now) } }))}
+        rows={rows.map((s) => {
+          const last = lastLoad(log, s.name, one)
+          return {
+            key: s.name,
+            cells: {
+              name: nameText(s),
+              agents: agentsText(snap, s, log, now),
+              loads: loadCount(log, s.name, one) || '',
+              last: last ? { type: 'relative' as const, at: last, format: 'duration' as const } : ''
+            }
+          }
+        })}
         sort={read(sort)}
         onSortChange={(value) => set(sort, value)}
         selectionMode="single"

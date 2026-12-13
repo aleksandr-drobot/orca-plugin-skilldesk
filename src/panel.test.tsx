@@ -254,6 +254,39 @@ test('skills: • marks an agent’s recent loads, and the loads filter', async 
   await view.unmount()
 })
 
+test('overview: a bar per agent for the skills in use, and the most loaded skills', async () => {
+  const view = await mount(panel, { host: host().h })
+  const bars = view.findAll({ type: 'Progress' }).map((b) => [b.label, b.props.value])
+  // Agents Orca heard from only; then the skills, scaled to the most loaded one.
+  assert.deepEqual(bars.slice(0, 2).map((b) => String(b[0]).split(':')[0]), ['Claude Code', 'Codex'])
+  assert.deepEqual(bars.slice(2), [
+    ['graphify: 15', 100],
+    ['jira: 1', 7],
+    ['keybindings-help: 1', 7],
+    ['pdf: 1', 7]
+  ])
+  assert.ok(view.find({ text: '15 · Cl 12 · Cx 3' }))
+  await view.press({ type: 'Link', text: 'graphify' })
+  assert.ok(view.find({ type: 'Heading', text: 'graphify' }))
+  await view.unmount()
+})
+
+test('skills: sorted by loads and by the last load, of one agent when one is chosen', async () => {
+  const view = await mount(panel, { host: host().h })
+  await view.select({ label: 'SkillDesk views' }, 'skills')
+  const table = { label: 'Skills', type: 'Table' }
+  await view.sort(table, 'loads')
+  await view.sort(table, 'loads')
+  assert.deepEqual(view.rowsOf(table).slice(0, 3), ['graphify', 'jira', 'pdf'])
+  assert.deepEqual(rowsIn(view, 'Skills').slice(0, 2).map((r) => r.cells.loads), [15, 1])
+  await view.sort(table, 'last')
+  await view.sort(table, 'last')
+  assert.deepEqual(view.rowsOf(table).slice(0, 3), ['graphify', 'jira', 'pdf'])
+  await view.select({ label: 'Agent' }, 'codex')
+  assert.equal(rowsIn(view, 'Skills').find((r) => r.key === 'graphify')?.cells.loads, 3)
+  await view.unmount()
+})
+
 test('skill card: loads per agent, and a copy SkillDesk did not expect', async () => {
   const view = await mount(panel, { host: host().h })
   await view.press({ type: 'ListItem', label: 'pdf' })

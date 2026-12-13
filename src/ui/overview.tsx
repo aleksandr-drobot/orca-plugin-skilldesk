@@ -1,22 +1,79 @@
 // Overview: the agents found, the problems, and what the codes mean.
-import { Button, Callout, Collapsible, Heading, KeyValue, List, ListItem, read, RelativeTime, Row, Stack, Table, Text } from 'orca'
+import { Button, Callout, Collapsible, Heading, KeyValue, Link, List, ListItem, Progress, read, RelativeTime, Row, Stack, Table, Text } from 'orca'
 import type { AgentId, ProblemKind } from '../core/model.ts'
 import { CODES, fill, type Strings } from '../i18n.ts'
 import type { Snapshot, UsageSummary, ViewProblem } from '../protocol.ts'
-import { ago, dateOf, icon, labelOf, RECENT_MS, shortPath, tone } from './format.ts'
+import { ago, dateOf, icon, labelOf, RECENT_MS, shortPath, tone, topLoaded } from './format.ts'
 import { clearUsage, openSkill, showAgent, usage } from './state.ts'
 
 /**
  * Skills of the inventory `agent` loaded in the last 30 days (built-in and plugin skills it may also
  * call are not in the Skills count beside it); `—` while Orca has reported no tool call from it.
  */
+function usedSkills(log: UsageSummary, known: Set<string>, agent: AgentId, now: number): number {
+  return Object.entries(log.stats).filter(([name, s]) => known.has(name) && (s[agent]?.last ?? 0) >= now - RECENT_MS).length
+}
+
 function usedCount(log: UsageSummary | null, known: Set<string>, agent: AgentId, now: number): string {
   if (log === null) return ''
-  const skills = Object.entries(log.stats).filter(([name, s]) => known.has(name) && (s[agent]?.last ?? 0) >= now - RECENT_MS).length
+  const skills = usedSkills(log, known, agent, now)
   return skills === 0 && log.seen[agent] === undefined ? '—' : String(skills)
 }
 
 const RECENT_SHOWN = 5
+const TOP_SHOWN = 8
+
+/** One bar per agent Orca has heard from: the share of its skills it loaded in 30 days. */
+function Share({ snap, log, t }: { snap: Snapshot; log: UsageSummary; t: Strings }) {
+  const now = Date.now()
+  const known = new Set(snap.skills.map((s) => s.name))
+  const agents = snap.agents.filter((a) => a.detected && a.skills > 0 && log.seen[a.id] !== undefined)
+  if (agents.length === 0) return null
+  return (
+    <Stack gap="xs">
+      <Heading level={3}>{t.shareTitle}</Heading>
+      {agents.map((a) => {
+        const used = usedSkills(log, known, a.id, now)
+        const text = fill(t.shareOf, { used, total: a.skills })
+        return (
+          <Stack key={a.id} gap="xs">
+            <Row justify="between" gap="sm">
+              <Link onPress={() => showAgent(a.id)}>{a.label}</Link>
+              <Text size="sm" muted>
+                {text}
+              </Text>
+            </Row>
+            <Progress label={`${a.label}: ${text}`} labelHidden value={Math.round((100 * used) / a.skills)} />
+          </Stack>
+        )
+      })}
+    </Stack>
+  )
+}
+
+/** The skills loaded most since counting began, a bar each, scaled to the first. */
+function Top({ snap, log, t }: { snap: Snapshot; log: UsageSummary; t: Strings }) {
+  const known = new Set(snap.skills.map((s) => s.name))
+  const top = topLoaded(log, TOP_SHOWN)
+  const most = top[0]?.n ?? 0
+  if (most === 0) return null
+  return (
+    <Stack gap="xs">
+      <Heading level={3}>{fill(t.topTitle, { date: dateOf(log.since) })}</Heading>
+      {top.map((e) => (
+        <Stack key={e.skill} gap="xs">
+          <Row justify="between" gap="sm">
+            {known.has(e.skill) ? <Link onPress={() => openSkill(e.skill)}>{e.skill}</Link> : <Text size="sm">{e.skill}</Text>}
+            <Text size="sm" muted>
+              {`${e.n} · ${e.by}`}
+            </Text>
+          </Row>
+          <Progress label={`${e.skill}: ${e.n}`} labelHidden value={Math.round((100 * e.n) / most)} />
+        </Stack>
+      ))}
+    </Stack>
+  )
+}
 
 function Loads({ snap, log, t }: { snap: Snapshot; log: UsageSummary; t: Strings }) {
   const now = Date.now()
@@ -203,6 +260,8 @@ export function Overview({ snap, t }: { snap: Snapshot; t: Strings }) {
           </Collapsible>
         ) : null}
       </Stack>
+      {log ? <Share snap={snap} log={log} t={t} /> : null}
+      {log ? <Top snap={snap} log={log} t={t} /> : null}
       {log ? <Loads snap={snap} log={log} t={t} /> : null}
       <Collapsible title={t.legendTitle}>
         <Stack gap="xs">
